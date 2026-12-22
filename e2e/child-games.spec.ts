@@ -154,6 +154,9 @@ test('um segundo dedo não pula outra casa', async ({ page }) => {
   await openPlay(page);
   await page.getByRole('button', { name: 'Amarelinha', exact: true }).click();
   await expect(page.locator('#game-panel')).toHaveAttribute('data-phase', 'playing');
+  // The scene narrows beside the panel as the game starts: the squares are only where they stay once the camera rests.
+  const camera = () => page.locator('canvas').evaluate(c => `${(c as HTMLCanvasElement).dataset.viewX},${(c as HTMLCanvasElement).dataset.cameraX}`);
+  await expect.poll(async () => { const before = await camera(); await page.waitForTimeout(150); return await camera() === before; }).toBe(true);
   const actor = (await readTown(page)).actors[0]!;
   const first = { ...await point(page, actor.x, actor.y - 12), id: 1 };
   const second = { ...await point(page, actor.x + 42, actor.y - 32), id: 2 };
