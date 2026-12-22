@@ -1,6 +1,6 @@
 import { plotStart, streetWidth } from '../domain/neighborhood-geometry';
 import type { Neighborhood } from '../domain/neighborhood-types';
-import type { Span } from './viewport';
+import { openingMargin, type Span } from './viewport';
 
 /** A free plot's "Terreno livre" sign with its bricks, in street coordinates. */
 export const placard = (plot: number): Span => ({ left: plotStart(plot) + 40, right: plotStart(plot) + 261 });
@@ -22,7 +22,9 @@ export function streetArrival(town: Neighborhood, plot: number): number {
 export function streetExit(town: Neighborhood, building: number): { camera: number; must?: Span[] | undefined; spans: Span[]; people: Span[] } {
   const plot = town.buildings.find(b => b.id === building)!.plot, x = streetArrival(town, plot), free = nearestFreePlot(town, plot);
   const person = { left: x - 42, right: x + 42 }, sign = free === undefined ? undefined : placard(free);
-  const focus = sign && { left: Math.min(sign.left, person.left), right: Math.max(sign.right, person.right) };
+  const both = sign && { left: Math.min(sign.left, person.left), right: Math.max(sign.right, person.right) };
+  // A sign too far to share the window (a street full of buildings beside the house) is left out: whoever left comes first.
+  const focus = both && both.right - both.left <= 1000 - 2 * openingMargin ? both : undefined;
   const middle = focus ? (focus.left + focus.right) / 2 : x;
   const camera = Math.max(0, Math.min(streetWidth(town.plots) - 1000, Math.round(middle - 500)));
   const local = (s: Span) => ({ left: s.left - camera, right: s.right - camera });

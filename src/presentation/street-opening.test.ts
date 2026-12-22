@@ -40,3 +40,11 @@ it('sem terreno livre, abre na porta da casa', () => {
   expect(streetArrival(t, 1)).toBe(plotStart(1) + 220);
   expect(exit.must).toEqual([{ left: plotStart(1) + 178 - exit.camera, right: plotStart(1) + 262 - exit.camera }]); expect(exit.camera).toBe(Math.min(plotStart(1) + 220 - 500, 660 + 2 * 440 - 1000));
 });
+it('com o terreno livre mais perto longe demais, abre em quem saiu, e não no meio do caminho', () => {
+  const base = migrateNeighborhood(initialAlbum(initialWorld())), home = base.buildings[0]!.id;
+  const t = [1, 2].reduce((next, plot) => neighborhoodAction(next, { type: 'construct', plot, model: 'shop' }), base), exit = streetExit(t, home);
+  expect(nearestFreePlot(t, 0)).toBe(3);
+  const x = streetArrival(t, 0) - exit.camera;
+  expect(exit.must).toEqual([{ left: x - 42, right: x + 42 }]);
+  expect(x - 42).toBeGreaterThanOrEqual(24); expect(x + 42).toBeLessThanOrEqual(1000 - 24);
+});
