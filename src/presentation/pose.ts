@@ -43,3 +43,5 @@ export const raisedHand = (actor: Pick<Actor, 'id' | 'kind'>): Point => {
 export function settlePose(current: number, target: number, reduced: boolean) {
   return reduced || Math.abs(target - current) < .001 ? target : current + (target - current) * .18;
 }
+/** The clothes below the knees while sitting down (`amount` 0 to 1): they shorten without turning, so the hem stays joined at the knee line. */
+export const kneeFold = (amount: number) => ({ scaleY: 1 - .35 * amount, rotation: 0 });

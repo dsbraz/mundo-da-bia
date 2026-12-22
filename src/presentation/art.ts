@@ -1,7 +1,7 @@
 import { lying, sitting } from './posture';
 import type { VisualContext } from './pose';
 import { textStyle } from './text-style';
-import { actorScale, settlePose, contextScale, figureHeight, figureWidth, artHeight, lyingShift, seatDrop, stature } from './pose';
+import { actorScale, kneeFold, settlePose, contextScale, figureHeight, figureWidth, artHeight, lyingShift, seatDrop, stature } from './pose';
 import Phaser from 'phaser';
 import { applyReaction } from './feedback';
 import { drawSelection } from './selection-art';
@@ -122,7 +122,7 @@ function seatLayers(pose: Phaser.GameObjects.Container, actor: Actor, reduced: b
   const amount = settlePose(pose.getData('seatAmount') ?? Number(seated), Number(seated), reduced);
   const knees = pose.getByName<Phaser.GameObjects.Container>('knees'), shin = knees.getData('shin') as number;
   pose.setData('seatAmount', amount); pose.y = seatDrop(actor) * amount * pose.scaleY;
-  knees.setScale(1, 1 - .35 * amount).setRotation(-.35 * amount);
+  const fold = kneeFold(amount); knees.setScale(1, fold.scaleY).setRotation(fold.rotation);
   knees.list.forEach(part => (part as Phaser.GameObjects.Image).setPosition(0, shin));
 }
 
