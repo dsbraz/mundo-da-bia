@@ -67,3 +67,22 @@ Uma só causa provável: o recorte da frente do assento (`seatFront`, `piece-art
 
 ## Não coberto
 Quadros intermediários da animação de porta, amanhecer em detalhe, interiores de instituições à noite, balões de necessidade na cena (não apareceram em 35 min de relógio falso), virar de lado, prévia de novo cômodo ou andar, espelho e biblioteca.
+
+## Plano de correção (dezembro/2026)
+
+Os 55 achados não viram uma lista de 55 consertos: entram nos pacotes de refino visual pela causa que compartilham.
+
+| Pacote | O que entrega | Achados |
+| --- | --- | --- |
+| A. Primeiros minutos | Quem chega aparece, corda visível, geladeira legível, vestido inteiro, fogão em casa, escola e mercado na rua, receita que leva ao fogão | outside-1, ui-1, rooms-3, rooms-4, actors-11 |
+| B. Rua bonita | Céu, árvores, calçada, fachadas próprias e noite | outside-2 a outside-14 |
+| C. Personagens vivos | Perfil ao andar, braços e poses, sentar e deitar corretos | actors-1 a actors-10, actors-12 a actors-15, rooms-7, rooms-8, rooms-9, rooms-11 |
+| D. Sobras | Interface e catálogo | rooms-1, rooms-2, rooms-5, rooms-6, rooms-10, ui-2 a ui-15 |
+
+### Pacote A: decisões
+
+- **Jogo novo** é o que não tem nenhuma das cinco chaves de save. Um save ilegível ou o armazenamento bloqueado abrem a casa de sempre, sem escola nem mercado: não dá para afirmar que ali nunca houve um jogo. `src/persistence/new-game.test.ts` guarda a impressão digital de cada tipo de save antigo, gravada antes da mudança.
+- **Sala do jogo novo:** o fogão fica ao lado da geladeira, e o palco e Rui vão um pouco para a direita. A sala dos saves não muda.
+- **Geladeira aberta no início:** continua aberta, porque fechada esconderia a única comida pronta da casa. O que mudou foi a arrumação: três prateleiras, com lanche e peixe fora da despensa.
+- **Receita do livro:** com fogão no cômodo, quem está escolhido anda até ele e a bancada abre. Em outro cômodo da casa, o balão leva pela porta. Fora de casa, o Mapa marca a casa. Sem fogão, o cartão dele brilha em Criar.
+- **Vestido de quem senta:** a barra dobra sem girar. A pose sentada completa fica no pacote C.
