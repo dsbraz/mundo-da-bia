@@ -185,7 +185,8 @@ const townActs = townActions({ town: () => town, selected: () => selected, camer
   interrupt: () => { scene.balls.settle(); cancelGame(); closeWardrobe(); walker.cancel(); cancelTrayDrag(); cancelInput(); },
   pause: () => { cancelGame(); walker.cancel(); cancelInput(); }, busy: () => [games.player(), ...readers(state)].filter(id => id !== null), structure: { open: id => structure.open(id), refresh: () => structure.refresh() } });
 function townDispatch(action: NeighborhoodAction) { if (!shopping.blocks(action)) townActs.dispatch(action); }
-const cooking = kitchen({ root, town: () => town, selected: () => selected, building: () => building, apply: next => townActs.apply(next), scene, feedback });
+const cooking = kitchen({ root, town: () => town, selected: () => selected, building: () => building, apply: next => townActs.apply(next), scene, feedback,
+  goCook: id => play.perform({ type: 'use', id }), openMap: building => openMap({ kind: 'building', building }, 'prato') });
 const shopping = marketPlay({ root, town: () => town, selected: () => selected, building: () => building, apply: next => townActs.apply(next), feedback, perform: action => play.perform(action), scene,
   openMap: place => openMap(place, 'mercado'), hint: { seen: () => loadCheckoutHintSeen(), done: () => { saveCheckoutHintSeen(); } } });
 const schooling = schoolPlay({ root, town: () => town, selected: () => selected, building: () => building, apply: next => townActs.apply(next), scene, feedback,

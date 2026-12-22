@@ -1,5 +1,6 @@
 import { benchUtensils, cook, pantry, utensilPiece } from '../domain/recipes';
 import type { Outcome } from '../domain/recipes';
+import { benchWay } from '../domain/bench-way';
 import { basics } from '../domain/ingredients';
 import type { Ingredient, Utensil } from '../domain/ingredients';
 import { familyHome, stockOf } from '../domain/stock';
@@ -17,12 +18,14 @@ interface KitchenDeps {
   root: HTMLElement; town: () => Neighborhood; selected: () => ActorId; building: () => boolean;
   /** Commits a neighborhood changed by the bench (saved and drawn), outside the undo history. */
   apply: (town: Neighborhood) => void;
+  /** She walks to the bench `piece` and it opens; the Map opens with `building` marked. */
+  goCook: (piece: number) => void; openMap: (building: number) => void;
   scene: Pick<PlayScene, 'cooked' | 'poke'>; feedback: Pick<ReturnType<typeof sceneFeedback>, 'events' | 'refuse' | 'sound' | 'missing'>;
 }
 /** The bench of the current room's stove, counter or cart: the selected character cooks there (§3.2). */
 export function kitchen(deps: KitchenDeps) {
   let piece: number | null = null;
-  const book = recipeBook(deps.root, () => deps.town().progress);
+  const book = recipeBook(deps.root, () => deps.town().progress, follow);
   /** One thing over the scene at a time: the open tray folds away when the book opens. */
   const read = () => { const tray = deps.root.querySelector<HTMLButtonElement>('#tray-toggle'); if (tray?.getAttribute('aria-expanded') === 'true') tray.click(); void book.open(); };
   const bench = kitchenBench(deps.root, { cook: run, close, book: read, lack: utensil => lack(utensilPiece(utensil)), restock });
@@ -68,6 +71,11 @@ export function kitchen(deps: KitchenDeps) {
   }
   /** The bubble with the piece that has it: a door when it is in another room, its Create card when the house has none. */
   function lack(want: 'stove' | 'counter') { deps.feedback.events([{ type: 'missing', actor: deps.selected(), need: want, want }]); }
+  /** A recipe touched in the book leads to where it is made: she walks to the bench, the Map marks home, or the bubble shows what is missing. */
+  function follow(utensil: Utensil) {
+    book.close(); const way = benchWay(deps.town(), utensil);
+    if (way.kind === 'here') deps.goCook(way.piece); else if (way.kind === 'home') deps.openMap(way.building); else lack(way.want);
+  }
   /** After every refresh: the bench closes in Create, away from its piece's room, or when the cook is somewhere else. */
   function refresh() {
     if (deps.building()) book.close(); else book.refresh();
