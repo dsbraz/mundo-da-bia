@@ -27,6 +27,8 @@
 @media(max-width:599px) { #app #actor-context .panel-button { width:56px; min-width:56px; height:56px; min-height:56px; } #app #actor-context .panel-button img { width:36px; height:36px; } }
 @media(orientation:landscape) {
   #app #world { inset:82px 0 var(--footer-height) 0; }
+  /* In a game the panel stays open: the scene ends where it begins, so the camera keeps whoever plays in sight. */
+  #app.playing-game #world { right:var(--dock-width); }
   #app .mode-tray,#app #build-inspector,#app #game-panel { z-index:12; box-shadow:-8px 0 24px #343c5322; }
   #app #play-hint { display:none; }
 }

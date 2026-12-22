@@ -215,6 +215,27 @@ async function squareCentres(page: import('@playwright/test').Page, origin: { x:
   }, hopTiles.map(t => [origin.x + t.x, origin.y + t.y]));
 }
 for (const viewport of [{ width: 844, height: 390 }, { width: 1024, height: 768 }, { width: 1280, height: 800 }]) {
+  test(`corda na sala inicial a ${viewport.width}: quem pula e a corda ficam fora do painel, e o aviso nunca contradiz o “Agora!”`, async ({ page }) => {
+    await page.setViewportSize(viewport); await ready(page);
+    await tray(page, 'Turma'); await page.getByRole('button', { name: 'Bia', exact: true }).click(); await closeTray(page); await openPlay(page);
+    await page.getByRole('button', { name: 'Pular corda', exact: true }).click();
+    await expect(page.locator('#game-panel')).toHaveAttribute('data-phase', 'playing');
+    const bia = (await readTown(page)).actors.find(a => a.id === 'bia')!, panel = (await page.locator('#game-panel').boundingBox())!;
+    const rope = () => page.locator('canvas').evaluate((c, x) => {
+      const box = c.getBoundingClientRect(), d = (c as HTMLCanvasElement).dataset, scale = box.width / Number(d.viewWidth);
+      return [x - 70, x + 70].map(edge => box.x + (edge - Number(d.viewX)) * scale);
+    }, bia.x);
+    const shown = async () => { const [left, right] = await rope(); return left! >= 0 && right! <= panel.x; };
+    await expect.poll(shown).toBe(true);
+    await expect(page.locator('#game-message')).toHaveText('Pule no “Agora!”.');
+    await page.locator('#game-jump').click(); expect(await shown()).toBe(true);
+    await page.screenshot({ path: `reports/rope-${viewport.width}.png` });
+    // Back to play the scene takes the whole width again.
+    await page.getByRole('button', { name: 'Encerrar brincadeira', exact: true }).click();
+    await expect.poll(async () => (await page.locator('#world').boundingBox())!.width).toBe(viewport.width);
+  });
+}
+for (const viewport of [{ width: 844, height: 390 }, { width: 1024, height: 768 }, { width: 1280, height: 800 }]) {
   test(`amarelinha na sala inicial a ${viewport.width}: as 8 casas inteiras no quadro e ninguém sobre o giz`, async ({ page }) => {
     await page.setViewportSize(viewport); await ready(page);
     await tray(page, 'Turma'); await page.getByRole('button', { name: 'Bia', exact: true }).click(); await closeTray(page);
@@ -228,6 +249,7 @@ for (const viewport of [{ width: 844, height: 390 }, { width: 1024, height: 768 
     const moved = town.actors.filter(a => a.id !== 'bia' && before.some(b => b.id === a.id && (b.x !== a.x || b.y !== a.y))).map(a => a.id).sort();
     expect(moved.length).toBeGreaterThan(0);
     expect(((await page.locator('canvas').getAttribute('data-strolled')) ?? '').split(' ').filter(Boolean).sort()).toEqual(moved);
+    const panel = (await page.locator('#game-panel').boundingBox())!.x; expect(scene.x + scene.width).toBeLessThanOrEqual(panel);
     const inside = async () => (await squareCentres(page, origin)).every(p => p.x > scene.x && p.x < scene.x + scene.width && p.y > scene.y && p.y < scene.y + scene.height);
     await expect.poll(inside).toBe(true);
     // Nobody else on the chalk: no foot inside a square and no body standing in front of a square's centre.

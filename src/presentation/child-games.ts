@@ -87,7 +87,7 @@ export function childGames(root: HTMLElement, actions: Actions) {
 function render(view: ReturnType<typeof gameControls>, value: GamePreview, now: number) {
   const cells = hopCells(value.game);
   if (value.game.kind === 'rope') {
-    const message = { ready: 'Espere a corda chegar.', jump: 'Isso! Continue no seu ritmo.', again: 'Tente no próximo “Agora!”.' }[value.game.feedback];
+    const message = { ready: 'Pule no “Agora!”.', jump: 'Isso! Continue no seu ritmo.', again: 'Tente no próximo “Agora!”.' }[value.game.feedback];
     view.update('playing', 'Pular', message, false, ropeCue(value.game, now) ? 'Agora!' : 'Prepare…');
   } else {
     const done = !cells.length;
