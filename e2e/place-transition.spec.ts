@@ -48,7 +48,8 @@ test('movimento reduzido: nenhuma íris, um fade de no máximo 120 ms', async ({
   await expect(page.locator('canvas')).toHaveAttribute('data-transition', '');
   const seen = await phases(page);
   expect(seen.map(p => p[0])).toEqual(['closing', 'painted', 'opening', '']);
-  expect(seen.at(-1)![1] - seen[0]![1]).toBeLessThanOrEqual(120 + 20);
+  // The fade alone: a first visit also waits, covered, for the place's art.
+  expect(seen[1]![1] - seen[0]![1] + seen[3]![1] - seen[2]![1]).toBeLessThanOrEqual(120 + 20);
 });
 
 const floorSpot = async (page: Page) => { const w = (await page.locator('#world').boundingBox())!; return { x: w.x + w.width * .3, y: w.y + w.height * .85 }; };
@@ -58,13 +59,15 @@ test('um toque durante o fechamento é guardado e aplicado quando o novo lugar a
   const spot = await floorSpot(page);
   await page.touchscreen.tap(spot.x, spot.y);
   await expect(page.locator('canvas')).not.toHaveAttribute('data-walking', 'bia');
-  await page.clock.runFor(240);
+  await page.clock.runFor(230); await expect(page.locator('canvas')).toHaveAttribute('data-street', 'true');
+  await expect(page.locator('canvas')).not.toHaveAttribute('data-walking', 'bia');
+  await page.clock.runFor(60);
   await expect(page.locator('canvas')).toHaveAttribute('data-transition', 'opening');
   await expect(page.locator('canvas')).toHaveAttribute('data-walking', 'bia');
 });
 test('um toque durante a abertura funciona na hora', async ({ page }) => {
   await open(page); await cross(page);
-  await page.clock.runFor(240);
+  await page.clock.runFor(230); await expect(page.locator('canvas')).toHaveAttribute('data-street', 'true'); await page.clock.runFor(30);
   await expect(page.locator('canvas')).toHaveAttribute('data-transition', 'opening');
   const spot = await floorSpot(page);
   await page.touchscreen.tap(spot.x, spot.y); await page.clock.runFor(40);

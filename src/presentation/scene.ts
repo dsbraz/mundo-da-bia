@@ -121,7 +121,11 @@ export class PlayScene extends Phaser.Scene {
     this.figures = [];
     if (!this.building) this.paintPlay(state, selected);
     this.game.canvas.dataset.ready = 'true'; this.playCooking();
+    const due = this.due; this.due = []; due.forEach(then => then());
   }
+  private due: (() => void)[] = [];
+  /** Runs `then` once the place last painted is really drawn: on a first visit its art is still loading when `paint` returns. */
+  drawn(then: () => void) { if (this.game.canvas.dataset.ready === 'true') then(); else this.due.push(then); }
   private cooking: { piece: Piece; item: ItemId | null } | null = null;
   /** The bench answered: the cooked `item` pops in by `piece` with steam, or (no item) the room's dishes hop: the table is full. Waits for the dish's art. */
   cooked(piece: Piece, item: ItemId | null) { this.cooking = { piece, item }; if (this.ready && !this.load.isLoading()) this.playCooking(); }

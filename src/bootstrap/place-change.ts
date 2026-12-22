@@ -4,7 +4,9 @@ import { doorTo } from '../presentation/neighborhood-doors';
 import { placeTransition, type PlaceStep } from '../presentation/place-transition';
 import { worldToScreen } from '../presentation/viewport';
 
-interface PlaceDeps { root: HTMLElement; town: () => Neighborhood; state: () => World; selected: () => ActorId }
+interface PlaceDeps { root: HTMLElement; town: () => Neighborhood; state: () => World; selected: () => ActorId;
+  /** Runs `then` once the latest repaint is really drawn (a place's art loads on its first visit). */
+  drawn: (then: () => void) => void }
 /** W3L-04: every place change (door, map, Ir, swipe) is painted under a cover. Callers say what the next change looks like with
  *  `next` (a door and its screen point, a swipe); anything else fades. */
 export function placeChange(deps: PlaceDeps) {
@@ -31,7 +33,7 @@ export function placeChange(deps: PlaceDeps) {
       const now = key(), changed = shown !== '' && now !== shown && canvas()?.dataset.ready === 'true';
       shown = now;
       const current = step; step = { kind: 'fade' };
-      if (changed) places.run(current, () => { repaint(); flush(); }, arrival); else { repaint(); flush(); }
+      if (changed) places.run(current, done => { repaint(); deps.drawn(() => { flush(); done(); }); }, arrival); else { repaint(); if (after.length) deps.drawn(flush); }
     },
   };
 }

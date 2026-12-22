@@ -129,7 +129,7 @@ const games = childGames(root, { world: () => state, selected: () => selected, p
   select: id => play.select(id), drop: actor => dispatch({ type: 'drop', actor }, false), stroll: moves => scene.stroll(moves), react: (id, pose, line) => { scene.poke(id, pose, line); feedback.sound.cue(pose === 'goof' ? 'poke' : 'cheer'); },
   played: (id, kind) => townActs.enjoy(id, kind === 'rope' ? 'corda' : 'amarelinha') });
 cancelGame = games.cancel;
-const place = placeChange({ root, town: () => town, state: () => state, selected: () => selected });
+const place = placeChange({ root, town: () => town, state: () => state, selected: () => selected, drawn: then => scene.drawn(then) });
 const go = goTo({ town: () => town, selected: () => selected, building: () => building, townDispatch });
 const enterDoor = doorWalk({ town: () => town, selected: () => selected, building: () => building, walker, dispatch: action => { if (shopping.blocks(action)) return; if (action.type === 'transport') place.next(throughStep(town, action.location, place.screen(doorFront(town, action.location)), (room, from, ms) => scene.finishSlide(room, from, ms))); townDispatch(action); }, enterDoor: (id, where, done) => scene.outdoor.enterDoor(id, where, done) });
 // A kicked or thrown ball came to rest: whoever is selected played ball (W3L-13).

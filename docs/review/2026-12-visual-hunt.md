@@ -1,0 +1,69 @@
+# Rodada de bugs visuais (05/12/2026)
+
+**Origem:** 4 caçadores (modelo Fable), um por área: personagens, interiores, rua e interface. Cada um montou estados no jogo e fez capturas a 2× (Playwright, `deviceScaleFactor: 2`). Os achados citam a captura, os passos e a causa provável.
+**Verificação:** abri as capturas dos achados de maior peso; todas mostram o problema descrito. A causa `arquivo:linha` é suspeita do caçador e não foi confirmada por teste. Cada correção começa por um teste que falha; se o teste não falhar, o achado cai.
+**Dados brutos (locais, ignorados pelo git):** `reports/visual-hunt/findings-all.json` (55 achados) e as capturas em `reports/visual-hunt/shots/`. Specs reaproveitáveis ficam em `reports/visual-hunt/specs/`.
+
+## Grupos por causa-raiz (ordem sugerida)
+
+### V1. Sentar e deitar quebram a figura (alta)
+Uma só causa provável: o recorte da frente do assento (`seatFront`, `piece-art.ts:82-87`) e a pose sentada (`art.ts:108-127`).
+- **actors-1:** na cama, o rosto é cortado ao meio por uma linha reta e o cobertor vaza por baixo da cama. Afeta criança, adulto e gato.
+- **actors-6, rooms-8, rooms-9:** as pernas do adulto sentado ficam desencaixadas. O sapato sai por baixo do sofá, a perna some dentro do vaso, e um toco da perna da mesa de piquenique fica por cima da perna.
+- **actors-11, actors-14:** o vestido ou a saia de quem senta abre uma fenda em cunha que mostra a almofada. A capa do Super-Homem fica rígida e é cortada em linha reta.
+- **actors-2:** o prato, o livro ou o ursinho na mão de quem está deitado fica em pé, girado 90° (`figure-frame.ts:50`).
+- **actors-3, actors-15:** o zZ e a sombra do gato dormindo aparecem na parede ou flutuam sobre quem está ao lado (`art.ts:22-23,38`, `pose.ts:24`).
+- **actors-7:** o anel de seleção de quem está sentado aparece cortado sob o sofá.
+- **actors-9:** duas pessoas sentadas na mesa de piquenique ficam uma em cima da outra (os assentos estão a 56 de distância).
+- **actors-8, rooms-7:** quem senta na escrivaninha ou na carteira fica sentado no ar, na frente do tampo. *Decidir:* pode ser o visual aceito na aula.
+
+### V2. Personagem some ou aparece no lugar errado na primeira visita (alta)
+- **outside-1:** na primeira visita da sessão a um lugar, quem passa pela porta some (escola, rua) ou surge longe da porta (em casa, perto do palco). O save fica certo. Causa provável: `scene.ts:112` sai cedo para carregar a arte, e `place-change.ts:34` já dispara o "emerge" com as figuras do lugar antigo.
+
+### V3. Roupas com buracos (média)
+- **actors-10:** nos looks "overalls" e "gardener", o peito é transparente e mostra o tapete ou o cabelo (paths de `body-overalls` em `human.svg`).
+- **actors-13:** no look "nurse", o decote em V é transparente.
+
+### V4. Camadas na ordem errada (média e baixa)
+- **actors-4:** quem é arrastado passa por trás do sofá e dos outros personagens (`scene-figures.ts:33-37`).
+- **actors-5:** o peixe na "mão" do gato cobre o rosto dele (`pose.ts:36`).
+- **outside-5:** à noite, as estrelas aparecem por cima de telhados, paredes e placas.
+- **outside-7:** à noite, dentro de casa, o vidro azul da janela cobre a cortina e as travessas.
+- **outside-8:** o pássaro voa na frente dos prédios.
+- **outside-10, outside-14:** o brilho da janela acesa e a faixa do telhado (no estádio e no clube) passam por cima da placa com o nome.
+- **outside-11:** a luminária e a caixa de correio ficam sobre a janela (escritório) e sobre o portão (bombeiros).
+- **outside-12:** na rua, a estrela da seleção invade a etiqueta do nome.
+- **outside-13, rooms-11:** uma figura solta atrás do banco, do poste do balanço ou colada no guarda-roupa é desenhada na frente deles.
+
+### V5. Rua: coisas que não aparecem (média)
+- **outside-2:** escolher a cor da fachada não muda nada. Causa provável: `setTint` não funciona com `Phaser.CANVAS` (`main.ts:257`, `street.ts:53`, `door-effect.ts:40`).
+- **outside-3:** o topo dos prédios fica cortado. A 1024 x 768 isso acontece na casa de 3 andares; a 844 x 390, já nos prédios de 2 andares (`viewport.ts:7`).
+- **outside-4:** a placa "Pracinha do encontro" nunca aparece, porque fica em y=85, acima da área visível.
+- **outside-6, outside-9:** à noite, os canteiros, o regador e a cesta continuam com cor de dia. O "mordido" da lua aparece como um disco de outra cor.
+
+### V6. Peças e catálogo (média e baixa)
+- **rooms-1:** o letreiro neon espelhado fica com o texto ao contrário (`piece-art.ts:44`).
+- **rooms-2:** o Ateliê novo já vem com o neon de parede apoiado no chão (`rooms.ts:59`).
+- **rooms-3, rooms-4:** na geladeira aberta da casa inicial, o lanche e o peixe aparecem soltos e grandes, por cima dos ícones da despensa, e os peixes invadem a porta (`fridge-stock.ts:19-30`).
+- **rooms-5:** o Jardim e o Parquinho novos vêm com uma peça tapando a outra (`rooms.ts:30`).
+- **rooms-6:** o puxador do abajur flutua sem a cordinha.
+- **rooms-10:** no Criar, a moldura de seleção é bem maior que o guarda-roupa (`furniture-scale.ts:9`).
+- **ui-4:** no catálogo, a miniatura da "Prateleira de mercado" e da "Caixa do mercado" mostra uma fileira minúscula de desenhos em vez da peça.
+
+### V7. Interface (alta a baixa)
+- **ui-1 (alta):** na corda, a Bia, que é quem pula, e a própria corda ficam escondidas atrás do painel do jogo (`game-space.ts:44-56`).
+- **ui-2:** em Ampliar, a cena sobe para baixo do cabeçalho. A 844, o inspetor cobre os botões do Construir (`immersive.css:2`).
+- **ui-3:** a 844, com uma peça selecionada, o catálogo vira uma tira de 68 px com os cartões cortados.
+- **ui-5:** a 844, o anel de ações vai para o canto e cobre a cabeça e o balão de quem está ali (`controls.ts:114-124`).
+- **ui-6, ui-7:** no Mapa, o texto rolado vaza na fresta entre o título e as abas. A 844, o cabeçalho fixo ocupa quase metade do diálogo (`home-menu.css:2-4`).
+- **ui-8:** a aba tocada perde o verde de selecionada, porque o hover vence o `aria-pressed` (`immersive.css:7`).
+- **ui-9:** na Turma, o lápis de renomear cobre a cabeça da Bia.
+- **ui-10, ui-11:** o botão Turma é mais alto que os vizinhos. Brincar e Criar deslizam uns 37 px ao entrar em Criar, porque Receitas some do cabeçalho.
+- **ui-12 a ui-15:** cartões de Objetos com alturas diferentes; painéis cortados a 844 sem indicação de rolagem; o ícone do Som desligado continua com as ondas; os retratos dos adultos alternam entre busto e corpo inteiro.
+
+## Para decidir
+- **actors-8 / rooms-7:** sentado na carteira, na frente do tampo: é o visual aceito?
+- **actors-12:** no abraço num gato, o braço estica quase até o chão. Segue `hug-embrace.ts:20-24`; pode ser intencional.
+
+## Não coberto
+Quadros intermediários da animação de porta, amanhecer em detalhe, interiores de instituições à noite, balões de necessidade na cena (não apareceram em 35 min de relógio falso), virar de lado, prévia de novo cômodo ou andar, espelho e biblioteca.

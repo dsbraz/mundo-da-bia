@@ -13,14 +13,15 @@ export function placeTimes(kind: PlaceKind, reduced: boolean): { close: number; 
 }
 type Phase = 'closing' | 'painted' | 'opening' | '';
 /** One place change at a time. `paint` runs while the scene is covered; `arrival` says where the opening iris starts (the arrival door).
- *  A tap during the closing is held and replayed once the new place shows; during the opening it goes through. */
+ *  A tap while it is covered is held and replayed once the new place shows; during the opening it goes through. */
 export function placeTransition(world: HTMLElement, canvas: () => HTMLCanvasElement | null) {
   const cover = document.createElement('div'), iris = document.createElement('div');
   cover.className = 'place-cover'; iris.className = 'place-iris'; cover.append(iris); cover.hidden = true; world.append(cover);
   let phase: Phase = '', held: Pick<PointerEvent, 'clientX' | 'clientY'> | null = null;
   const mark = (value: Phase) => { phase = value; const c = canvas(); if (c) c.dataset.transition = value; };
-  world.addEventListener('pointerdown', event => { if (phase !== 'closing') return; held = { clientX: event.clientX, clientY: event.clientY }; event.stopImmediatePropagation(); }, true);
-  world.addEventListener('pointerup', event => { if (phase === 'closing') event.stopImmediatePropagation(); }, true);
+  const covered = () => phase === 'closing' || phase === 'painted';
+  world.addEventListener('pointerdown', event => { if (!covered()) return; held = { clientX: event.clientX, clientY: event.clientY }; event.stopImmediatePropagation(); }, true);
+  world.addEventListener('pointerup', event => { if (covered()) event.stopImmediatePropagation(); }, true);
   function shape(step: PlaceStep, covered: boolean, ms: number) {
     const reduced = reducedMotion(), round = step.kind === 'door' && !reduced && !!step.at, box = world.getBoundingClientRect();
     cover.dataset.kind = round ? 'iris' : step.kind === 'swipe' && !reduced ? 'swipe' : 'fade';
@@ -36,19 +37,21 @@ export function placeTransition(world: HTMLElement, canvas: () => HTMLCanvasElem
   }
   return {
     busy: () => phase === 'closing',
-    /** Covers, runs `paint`, uncovers; `done` after the cover is gone. */
-    run(step: PlaceStep, paint: () => void, arrival: () => Point | undefined = () => undefined) {
+    /** Covers, runs `paint` and, once it says the new place is drawn, uncovers. */
+    run(step: PlaceStep, paint: (drawn: () => void) => void, arrival: () => Point | undefined = () => undefined) {
       const times = placeTimes(step.kind, reducedMotion());
       cover.hidden = false; shape(step, false, 0); mark('closing');
       void cover.offsetWidth; shape(step, true, times.close); step.during?.(times.close);
       window.setTimeout(() => {
-        paint(); mark('painted');
-        const back = { ...step, at: arrival() ?? step.at };
-        shape(back, true, 0); void cover.offsetWidth;
-        window.setTimeout(() => {
-          mark('opening'); shape(back, false, times.open); replay();
-          window.setTimeout(() => { cover.hidden = true; mark(''); }, times.open);
-        }, 16);
+        mark('painted');
+        paint(() => {
+          const back = { ...step, at: arrival() ?? step.at };
+          shape(back, true, 0); void cover.offsetWidth;
+          window.setTimeout(() => {
+            mark('opening'); shape(back, false, times.open); replay();
+            window.setTimeout(() => { cover.hidden = true; mark(''); }, times.open);
+          }, 16);
+        });
       }, times.close);
     },
   };
