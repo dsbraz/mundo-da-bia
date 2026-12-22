@@ -1,6 +1,7 @@
 import { upgradeNeighborhood } from './neighborhood-upgrade';
 import { decodeNeighborhood, encodeNeighborhood } from './neighborhood';
 import { migrateNeighborhood } from '../domain/neighborhood';
+import { furnishedStreet } from '../domain/new-game';
 import { clearStairwells } from '../domain/modules';
 import { initialAlbum, activeHouse } from '../domain/houses';
 import { decodeAlbum, encodeAlbum } from './album';
@@ -9,7 +10,7 @@ import { initialWorld } from '../domain/world';
 import { decode, encode } from './save';
 
 export interface StoragePort { getItem(key: string): string | null; setItem(key: string, value: string): void }
-const key = 'mundo-da-bia:v1';
+const key = 'mundo-da-bia:v1', albumKey = 'mundo-da-bia:houses:v1';
 export function load(storage?: StoragePort): World {
   try {
     return decode((storage ?? globalThis.localStorage).getItem(key));
@@ -29,13 +30,13 @@ export function save(state: World, storage?: StoragePort): boolean {
 export function loadAlbum(storage?: StoragePort): Album {
   try {
     const port = storage ?? globalThis.localStorage;
-    return decodeAlbum(port.getItem('mundo-da-bia:houses:v1')) ?? initialAlbum(load(port));
+    return decodeAlbum(port.getItem(albumKey)) ?? initialAlbum(load(port));
   } catch { return initialAlbum(initialWorld()); }
 }
 export function saveAlbum(album: Album, storage?: StoragePort): boolean {
   try {
     const port = storage ?? globalThis.localStorage;
-    port.setItem('mundo-da-bia:houses:v1', encodeAlbum(album));
+    port.setItem(albumKey, encodeAlbum(album));
     return save(activeHouse(album).state, port);
   } catch { return false; }
 }
@@ -55,10 +56,14 @@ function loadSaved(storage?: StoragePort): import('../domain/neighborhood-types'
     const saved = decodeNeighborhood(port.getItem(neighborhoodKey));
     if (saved) return saved;
     const town = olderKeys.reduce<ReturnType<typeof decodeNeighborhood>>((found, key) => found ?? decodeNeighborhood(port.getItem(key)), null)
-      ?? clearStairwells(upgradeNeighborhood(migrateNeighborhood(loadAlbum(port))));
+      ?? (neverPlayed(port) ? furnishedStreet(firstTown(port)) : firstTown(port));
     saveNeighborhood(town, port); return town;
-  } catch { return clearStairwells(upgradeNeighborhood(migrateNeighborhood(loadAlbum(storage)))); }
+  } catch { return firstTown(storage); }
 }
+/** The town of an older save's houses, or of the house as it always started. */
+const firstTown = (storage?: StoragePort) => clearStairwells(upgradeNeighborhood(migrateNeighborhood(loadAlbum(storage))));
+/** No save of any version, not even one that cannot be read: only then a game is new. */
+const neverPlayed = (port: StoragePort) => [neighborhoodKey, ...olderKeys, albumKey, key].every(name => port.getItem(name) === null);
 export function saveNeighborhood(town: import('../domain/neighborhood-types').Neighborhood, storage?: StoragePort): boolean {
   try {
     const port = storage ?? globalThis.localStorage;

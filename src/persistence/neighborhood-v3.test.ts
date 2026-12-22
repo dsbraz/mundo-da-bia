@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadNeighborhood, saveNeighborhood } from './storage';
+import { furnishedStreet } from '../domain/new-game';
 import { decodeNeighborhood, encodeNeighborhood } from './neighborhood';
 import { upgradeToV3 } from './neighborhood-v3';
 import { knownCast } from './cast';
@@ -92,11 +93,11 @@ it('não sobrescreve o v3 corrompido quando a cópia de recuperação falha', ()
   expect(saveNeighborhood(town, port)).toBe(false);
   expect(port.map.get(v3)).toBe(broken);
 });
-it('sem nenhuma chave nasce o bairro inicial com o progresso inicial', () => {
+it('sem nenhuma chave nasce o bairro do jogo novo com o progresso inicial', () => {
   const port = storage();
   const town = loadNeighborhood(port);
   expect(town.progress).toEqual(initialProgress());
-  expect(omit(town)).toEqual(omit(upgradeNeighborhood(migrateNeighborhood(initialAlbum(initialWorld())))));
+  expect(omit(town)).toEqual(omit(furnishedStreet(upgradeNeighborhood(migrateNeighborhood(initialAlbum(initialWorld()))))));
   expect(port.map.has(v2)).toBe(false);
   expect(decodeNeighborhood(port.map.get(v3)!)).toEqual(town);
 });
