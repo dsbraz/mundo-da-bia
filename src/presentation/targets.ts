@@ -5,7 +5,7 @@ import type { VisualContext } from './pose';
 import { fixture, fromPiece } from '../domain/layout';
 import { availableSpot, spotKind } from '../domain/furniture';
 import { lookIds } from '../domain/types';
-import type { Actor, Item, ItemId, LookId, Point, World } from '../domain/types';
+import type { Actor, Item, ItemId, ItemKind, LookId, Piece, Point, World } from '../domain/types';
 import { floorTop } from './floor-band';
 import { ballSize } from './ball-motion';
 import { itemKind } from '../domain/item-kind';
@@ -39,14 +39,23 @@ export function grabActor(state: VisibleWorld, p: Point) {
   const near = state.actors.filter(a => a.room === state.room && actorContains(posed(state, a), p, context, slack));
   return near.find(a => a.id === state.grabFirst) ?? near.sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
 }
+/** How big the snack and the fish are drawn on the open fridge's shelves, beside the pantry. */
+export const fridgeFoodSize = 30;
+/** Where the fridge's own food is drawn: the snack on the first shelf, the fish on the second, whatever point an older save kept. */
+export const fridgeShelf = (fridge: Piece, kind: ItemKind): Point => visualPiecePoint(fridge, fromPiece(fridge, { x: 680, y: kind === 'lanche' ? 289 : 323 }));
 export function itemPoint(state: VisibleWorld, item: Item): Point | null {
   const visible = state.visibleItems?.get(item.id); if (visible) return visible;
   const holder = state.actors.find(a => a.id === item.holder);
   if (holder) return holder.room === state.room ? handPoint(state.visibleItems ? posed(state, holder) : supportedActor(state, holder), visualContext(state)) : null;
   if (item.room !== state.room || !availableSpot(state, item.spot)) return null;
   const point = { x: item.x, y: restingY(state, item) - 28 * contextScale(visualContext(state)) };
+  return onSupport(state, item, point);
+}
+/** `point` on the piece the item rests on (the fridge keeps its own food on its shelves), or as it is on the floor. */
+function onSupport(state: World, item: Item, point: Point): Point {
   const support = item.spot !== 'floor' && fixture(state, spotKind(item.spot));
-  return support ? visualPiecePoint(support, point) : point;
+  if (!support) return point;
+  return item.spot === 'fridge' ? fridgeShelf(support, itemKind(item)) : visualPiecePoint(support, point);
 }
 /** Floor objects saved outside the floor band are drawn resting on it; the save keeps its value. */
 function restingY(state: World, item: Item) { return item.spot === 'floor' && !state.streetWidth ? Math.max(floorTop(state), Math.min(540, item.y)) : item.y; }

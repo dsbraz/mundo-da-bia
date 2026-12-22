@@ -7,31 +7,34 @@ import { isMarket } from '../domain/market';
 import type { Item, World } from '../domain/types';
 import { itemKind } from '../domain/item-kind';
 import { runOut } from '../domain/larder';
-import { fixture, fromPiece, pieceBounds } from '../domain/layout';
+import { fixture, pieceBounds } from '../domain/layout';
+import { fridgeFoodSize, fridgeShelf } from './targets';
 import { drawShelfGoods } from './market-art';
 import { drawFridgeDrawings } from './school-art';
 import { drawBookcases } from './book-art';
 
 /** Icon size in piece units: about 27 screen px at 1024 (W3L-23 art pass). */
 export const fridgeIcon = 24;
-const top = 102, middle = 154, door = { x: 127, y: 120 };
-/** Where each basic stands inside the open fridge (piece coordinates): a row of 4 on each shelf, the oil on the door. */
+const top = 98, middle = 132, low = 166, left = 24, right = 97, door = { x: 124, y: 120 };
+/** Where each basic stands inside the open fridge (piece coordinates): one on each side of the snack and of the fish, a row of 4 on the
+ *  shelf below, the oil on the door. */
 const places: Record<Basic, { x: number; y: number }> = {
-  pao: { x: 24, y: top }, leite: { x: 48, y: top }, queijo: { x: 76, y: top }, ovo: { x: 100, y: top },
-  farinha: { x: 24, y: middle }, acucar: { x: 48, y: middle }, batata: { x: 76, y: middle }, peixe: { x: 100, y: middle },
+  pao: { x: left, y: top }, leite: { x: right, y: top }, queijo: { x: left, y: middle }, peixe: { x: right, y: middle },
+  farinha: { x: left, y: low }, acucar: { x: 48, y: low }, batata: { x: 72, y: low }, ovo: { x: right, y: low },
   oleo: door,
 };
 export type FridgeSpot = { id: Basic; x: number; y: number; back: boolean };
 /** The open fridge's pantry (W3L-23): one icon per unit, up to 4; the extra units stand just behind the front one, a little up and to
- *  the right, so a shelf reads as a row and never as a tower. Empty draws nothing. Never a number. */
+ *  the right (to the left in the last column, inside the fridge), so a shelf reads as a row and never as a tower. Empty draws nothing.
+ *  Never a number. */
 export function fridgeSpots(stock: Stock): FridgeSpot[] {
   return basics.flatMap(id => {
-    const count = Math.min(stockLimit, stock[id] ?? 0), place = places[id];
+    const count = Math.min(stockLimit, stock[id] ?? 0), place = places[id], lean = place.x === right ? -3 : 3;
     return Array.from({ length: count }, (_, n) => {
       const depth = count - 1 - n;
-      return { id, x: place.x + depth * 3, y: place.y - depth * 3, back: depth > 0 };
+      return { id, x: place.x + depth * lean, y: place.y - depth * 3, back: depth > 0 };
     });
-  });
+  }).sort((a, b) => Number(b.back) - Number(a.back));
 }
 /** The fridge's own food (lot 6F): what ran out stays in its place as a silhouette (a touch on it shows the market); each snack left
  *  beyond the first stands just behind it, so the fridge shows how many are left without a number. Drawn beside `image`, never moved. */
@@ -41,7 +44,7 @@ export function fridgeFood(scene: Phaser.Scene, state: World, item: Item, image:
   const at = itemKind(item) === 'lanche' ? snackSpot(state, item, image) : null;
   for (let n = 0; at && n < Math.min(stockLimit, state.larder.lanche) - 1; n++) {
     const step = n + at.start;
-    scene.add.image(at.x + 9 * step, at.y - 5 * step, image.texture.key).setDisplaySize(image.displayWidth, image.displayHeight).setTint(0xe2d6c4).setDepth(at.depth - step * .01);
+    scene.add.image(at.x + 5 * step, at.y - 3 * step, image.texture.key).setDisplaySize(fridgeFoodSize, fridgeFoodSize).setTint(0xe2d6c4).setDepth(at.depth - step * .01);
   }
 }
 /** Where the snacks left stand: behind the one in the fridge, or, while one is in her hand, in the open fridge where it came from. */
@@ -49,7 +52,7 @@ function snackSpot(state: World, item: Item, image: Phaser.GameObjects.Image): {
   if (!item.holder) return item.spot === 'fridge' ? { x: image.x, y: image.y, start: 1, depth: image.depth } : null;
   const fridge = state.home.fridge ? fixture(state, 'fridge') : undefined;
   // Just in front of the fridge, as its own objects are (`objectDepth`).
-  return fridge?.room === state.room ? { ...fromPiece(fridge, { x: 680, y: 310 }), start: 0, depth: fridge.y + pieceBounds.fridge.height - 18 } : null;
+  return fridge?.room === state.room ? { ...fridgeShelf(fridge, 'lanche'), start: 0, depth: fridge.y + pieceBounds.fridge.height - 18 } : null;
 }
 /** The room's open fridges draw the house's pantry. */
 function drawFridgeStock(scene: Phaser.Scene, state: World, pieces: Map<number, Phaser.GameObjects.Container>, stock: Stock) {

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { fridgeIcon, fridgeSpots } from './fridge-stock';
+import { fridgeFoodSize, itemPoint } from './targets';
+import { fixture } from '../domain/layout';
+import { logicalPiecePoint } from './furniture-scale';
+import { initialWorld } from '../domain/world';
 
 const full = { farinha: 4, ovo: 4, leite: 4, acucar: 4, pao: 4, queijo: 4, peixe: 4, batata: 4, oleo: 4 };
 describe('a geladeira aberta desenha o estoque em fileiras (W3L-23)', () => {
@@ -19,6 +23,20 @@ describe('a geladeira aberta desenha o estoque em fileiras (W3L-23)', () => {
     expect(front).toEqual(one[0]);
     four.slice(0, -1).forEach(s => { expect(front.y - s.y).toBeLessThanOrEqual(10); expect(s.back).toBe(true); });
     expect(front.back).toBe(false);
+  });
+  it('o lanche e o peixe têm lugar só deles: nenhum ingrediente fica atrás, e nenhuma pilha sai do vão ou da porta (rooms-3 e rooms-4)', () => {
+    const world = initialWorld(), fridge = fixture(world, 'fridge')!, half = fridgeIcon / 2, food = fridgeFoodSize / 2;
+    const foods = world.items.slice(0, 2).map(item => { const p = logicalPiecePoint(fridge, itemPoint(world, item)!); return { x: p.x - fridge.x, y: p.y - fridge.y }; });
+    const spots = fridgeSpots(full);
+    for (const f of foods) for (const s of spots.filter(s => !s.back)) expect(Math.abs(s.x - f.x) >= half + food || Math.abs(s.y - f.y) >= half + food, `${s.id} sob a comida`).toBe(true);
+    for (const s of spots) {
+      const door = s.x > 112;
+      expect(s.x - half, s.id).toBeGreaterThanOrEqual(door ? 110 : 10); expect(s.x + half, s.id).toBeLessThanOrEqual(door ? 145 : 112);
+    }
+  });
+  it('a comida guardada na geladeira de um jogo salvo aparece na prateleira, seja qual for o ponto gravado', () => {
+    const world = initialWorld(), before = itemPoint(world, world.items[0]!)!;
+    expect(itemPoint(world, { ...world.items[0]!, x: 700, y: 330 })).toEqual(before);
   });
   it('os básicos se alinham em fileiras de até 4, sem se sobrepor, dentro da geladeira', () => {
     const fronts = fridgeSpots(full).filter(s => !s.back);

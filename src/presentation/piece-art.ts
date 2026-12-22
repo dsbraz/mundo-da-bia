@@ -4,7 +4,7 @@ import { rasterScale } from './rendering';
 import type Phaser from 'phaser';
 import { fixture, pieceBounds } from '../domain/layout';
 import type { Actor, Piece, World } from '../domain/types';
-import { itemPoint, slotsFor } from './targets';
+import { fridgeFoodSize, itemPoint, slotsFor } from './targets';
 import { ballSize } from './ball-motion';
 import { visualContext } from './pose';
 import { itemKind } from '../domain/item-kind';
@@ -91,7 +91,7 @@ export function drawObjects(scene: Phaser.Scene, state: World) {
   return state.items.flatMap(item => {
     const point = itemPoint(state, item); if (!point) return [];
     const depth = objectDepth(state, item), holder = state.actors.find(a => a.id === item.holder), open = !!holder && reading(state, holder);
-    const size = ballSize(itemKind(item), visualContext(state)) * (open ? openBook : 1);
+    const size = item.spot === 'fridge' && !holder ? fridgeFoodSize : ballSize(itemKind(item), visualContext(state)) * (open ? openBook : 1);
     const image = scene.add.image(point.x, point.y, open ? bookTexture(item, true) : itemTexture(item)).setDisplaySize(size, size).setName(item.id).setDepth(depth);
     if (open) readingCue(scene, image.setData('open', { key: image.texture.key, size, closed: itemTexture(item), closedSize: size / openBook }));
     fridgeFood(scene, state, item, image);
