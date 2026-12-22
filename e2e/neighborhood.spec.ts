@@ -3,11 +3,11 @@ import { initialAlbum } from '../src/domain/houses';
 import { migrateNeighborhood, neighborhoodAction } from '../src/domain/neighborhood';
 import { encodeNeighborhood } from '../src/persistence/neighborhood';
 import { expect, test } from '@playwright/test';
-import { ready, readTown, read, tray, closeTray, point, swipe, visitNeighbor, tap } from './helpers';
+import { oneHouse, ready, readTown, read, tray, closeTray, point, swipe, visitNeighbor, tap } from './helpers';
 import { plotStart } from '../src/domain/neighborhood-geometry';
 test('nomeia, veste, sai, constrói, entra, decora, desfaz e recarrega', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-  await ready(page); await tray(page, 'Turma');
+  await oneHouse(page); await ready(page); await tray(page, 'Turma');
   await page.locator('#cast button').nth(1).click();
   await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Sol');
   await page.getByRole('button', { name: 'Salvar nome', exact: true }).click();

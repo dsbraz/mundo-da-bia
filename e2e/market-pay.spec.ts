@@ -131,7 +131,7 @@ for (const [what, target] of [['a Bia no chão diante do caixa', 'floor'], ['a B
 test('lote 6F: sem mercado no bairro, o lanche em silhueta acende o Criar', async ({ page }) => {
   const start = migrateNeighborhood(initialAlbum(initialWorld()));
   await open(page, { ...start, buildings: start.buildings.map(b => ({ ...b, snacks: 0 })) });
-  await tap(page, 680, 310);
+  await tap(page, 680, 289);
   const bubble = page.locator('.missing-bubble.tappable[data-need="market"]');
   await expect(bubble).toBeVisible();
   await bubble.click();
@@ -146,14 +146,14 @@ test('lote 6F: o lanche acaba depois de 4; em silhueta mostra o mercado', async 
     // Under load the scene may still be reacting to the last bite: drag again until this one is eaten.
     await expect(async () => {
       const bia = (await readTown(page)).actors[0]!;
-      await drag(page, [680, 310], [bia.x, bia.y - 70]);
+      await drag(page, [680, 289], [bia.x, bia.y - 70]);
       await expect.poll(async () => (await readTown(page)).buildings[0]!.snacks, { timeout: 4000 }).toBe(left);
     }).toPass({ timeout: 30000 });
   }
   // The fifth stays in the fridge as a silhouette: a touch shows the market (a touch on that opens the Map). Under load a retried drag
   // above may have landed as a tap on the fridge and closed it; then the first touch opens it again and the next one shows the market.
   await expect(async () => {
-    await tap(page, 680, 310);
+    await tap(page, 680, 289);
     await expect(page.locator('.missing-bubble[data-need="market"]')).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 20000 });
   await page.screenshot({ path: 'reports/review/fridge-empty-silhouette-1024.png' });
@@ -191,14 +191,14 @@ for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }])
 for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }]) test(`captura da geladeira vazia a ${size.width}`, async ({ page }) => {
   const empty = town('home', 0), fish = { ...empty, buildings: empty.buildings.map(b => b.id === 1 ? { ...b, stock: { ovo: 2, leite: 1 } } : b) };
   await open(page, fish, size);
-  await tap(page, 680, 310);
+  await tap(page, 680, 289);
   await expect(page.locator('.missing-bubble[data-need="market"]')).toBeVisible();
   await page.screenshot({ path: `reports/review/fridge-empty-${size.width}.png` });
 });
 for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }]) test(`capturas da geladeira cheia, com 2 e com um lanche na mão a ${size.width}`, async ({ page }) => {
   await open(page, town('home', 2), size);
   await page.screenshot({ path: `reports/review/fridge-two-${size.width}.png` });
-  await tap(page, 680, 310);
+  await tap(page, 680, 289);
   await expect.poll(async () => (await readTown(page)).items.find(i => i.id === '1:lanche')!.holder, { timeout: 15000 }).toBe('bia');
   await page.waitForTimeout(400);
   await page.screenshot({ path: `reports/review/fridge-in-hand-${size.width}.png` });

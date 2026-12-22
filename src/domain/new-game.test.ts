@@ -9,9 +9,9 @@ import { destination } from './routine';
 import { pieceBounds } from './layout';
 
 const base = () => migrateNeighborhood(initialAlbum(initialWorld()));
-it('a rua do jogo novo tem a escola e o mercado ao lado da casa, e ainda um terreno livre', () => {
+it('a rua do jogo novo tem a escola, o mercado e, ao lado da casa, um terreno livre', () => {
   const town = furnishedStreet(base());
-  expect(town.buildings.map(b => [b.id, b.model, b.plot])).toEqual([[1, 'house', 0], [2, 'school', 1], [3, 'shop', 2]]);
+  expect(town.buildings.map(b => [b.id, b.model, b.plot])).toEqual([[1, 'house', 0], [2, 'school', 2], [3, 'shop', 3]]);
   expect(hasMarket(town)).toBe(true); expect(town.nextBuilding).toBe(4); expect(town.plots).toBe(4);
   expect(town.buildings.every(b => !/\d/.test(b.name))).toBe(true);
   // The morning's backpack leads somewhere from the first minute.

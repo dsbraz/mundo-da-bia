@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ready, readTown, point, tap, tray, closeTray, explore, visitNeighbor } from './helpers';
+import { oneHouse, ready, readTown, point, tap, tray, closeTray, explore, visitNeighbor } from './helpers';
 test('trackpad, navigation strip and modular construction preserve the world', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-  await ready(page);
+  await oneHouse(page); await ready(page);
   const canvas = page.locator('canvas');
   await canvas.dispatchEvent('wheel', { deltaX: 300, deltaY: 0 });
   expect((await readTown(page)).location).toMatchObject({ room: 'sala' });

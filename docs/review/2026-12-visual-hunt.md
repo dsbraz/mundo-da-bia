@@ -82,6 +82,7 @@ Os 55 achados não viram uma lista de 55 consertos: entram nos pacotes de refino
 ### Pacote A: decisões
 
 - **Jogo novo** é o que não tem nenhuma das cinco chaves de save. Um save ilegível ou o armazenamento bloqueado abrem a casa de sempre, sem escola nem mercado: não dá para afirmar que ali nunca houve um jogo. `src/persistence/new-game.test.ts` guarda a impressão digital de cada tipo de save antigo, gravada antes da mudança.
+- **Rua do jogo novo:** casa, terreno livre, escola e mercado. O terreno livre fica ao lado da casa porque quem sai precisa ver a placa que convida a construir. A câmera da saída também foi corrigida: se a placa mais próxima está longe demais, ela mostra quem saiu (antes parava no meio do caminho, sem ninguém).
 - **Sala do jogo novo:** o fogão fica ao lado da geladeira, e o palco e Rui vão um pouco para a direita. A sala dos saves não muda.
 - **Geladeira aberta no início:** continua aberta, porque fechada esconderia a única comida pronta da casa. O que mudou foi a arrumação: três prateleiras, com lanche e peixe fora da despensa.
 - **Receita do livro:** com fogão no cômodo, quem está escolhido anda até ele e a bancada abre. Em outro cômodo da casa, o balão leva pela porta. Fora de casa, o Mapa marca a casa. Sem fogão, o cartão dele brilha em Criar.

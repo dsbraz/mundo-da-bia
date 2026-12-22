@@ -49,7 +49,7 @@ test('Léo solto sobre o Rui: toca-aqui em vez de abraço (W3L-14)', async ({ pa
   await page.clock.install({ time: new Date('2026-11-12T10:00:00') });
   await page.addInitScript(() => localStorage.setItem('mundo-da-bia:autonomy', 'off'));
   await ready(page); await page.clock.pauseAt(new Date('2026-11-12T10:00:30'));
-  await drag(page, [420, 450], [830, 450]);
+  await drag(page, [420, 450], [910, 450]);
   await expect(page.locator('canvas')).toHaveAttribute('data-hug', 'leo:rui:five');
   await page.clock.runFor(300);
   await page.screenshot({ path: `${shots}/high-five-leo-rui-1024.png` });

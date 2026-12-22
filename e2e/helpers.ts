@@ -2,7 +2,10 @@ import { visualPiecePoint } from '../src/presentation/furniture-scale';
 import { fixture } from '../src/domain/layout';
 import type { PieceKind } from '../src/domain/types';
 import { expect, type Page } from '@playwright/test';
-import { localWorld } from '../src/domain/neighborhood';
+import { localWorld, migrateNeighborhood } from '../src/domain/neighborhood';
+import { initialAlbum } from '../src/domain/houses';
+import { initialWorld } from '../src/domain/world';
+import { encodeNeighborhood } from '../src/persistence/neighborhood';
 import type { Neighborhood } from '../src/domain/neighborhood-types';
 import type { World } from '../src/domain/types';
 export const readTown = (page: Page): Promise<Neighborhood> => page.evaluate(() => JSON.parse(localStorage.getItem('mundo-da-bia:neighborhood:v3')!).town);
@@ -11,6 +14,11 @@ export const read = async (page: Page): Promise<World> => localWorld(await readT
 export async function playUntil<T>(page: Page, read: () => Promise<T>, value: T, step = 50, limit = 15000) {
   for (let t = 0; t < limit && await read() !== value; t += step) await page.clock.runFor(step);
   expect(await read()).toBe(value);
+}
+/** A save from before new games came with a school and a market: one house, three free plots. Call it before `ready`. */
+export async function oneHouse(page: Page) {
+  await page.addInitScript(value => { if (!localStorage.getItem('mundo-da-bia:neighborhood:v3')) localStorage.setItem('mundo-da-bia:neighborhood:v3', value); },
+    encodeNeighborhood(migrateNeighborhood(initialAlbum(initialWorld()))));
 }
 export async function ready(page: Page) { await page.goto('/'); await expect(page.locator('canvas')).toHaveAttribute('data-ready', 'true'); }
 export async function tray(page: Page, tab?: string) {
