@@ -6,6 +6,9 @@ import { streetFrame } from './viewport';
 it('o fundo da rua emenda sem degrau: cada morro termina na altura em que começa', () => {
   for (const hill of hills) expect(hill.at(streetTile)).toBeCloseTo(hill.at(0));
 });
+it('a junta da calçada que cai na emenda é desenhada dos dois lados, inteira', () => {
+  for (const edge of [0, streetTile]) for (const joint of [`M${edge} 458V562`, `M${edge} 562v10`]) expect(sceneryArt.ground.art).toContain(joint);
+});
 it('as árvores e os postes ficam nos vãos entre os terrenos, nunca atrás ou na frente de uma fachada', () => {
   const plots = 4, width = streetWidth(plots), trees = streetTrees(plots), posts = lampPosts(plots);
   expect(trees.length).toBeGreaterThanOrEqual(3); expect(posts.length).toBeGreaterThanOrEqual(2);

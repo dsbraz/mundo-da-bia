@@ -37,3 +37,26 @@ test('a cor escolhida para a casa pinta a fachada na rua', async ({ page, contex
   // Rose is pinker than the cream wall: more blue against the green.
   expect(rose[2] - rose[1]).toBeGreaterThan(original[2] - original[1] + 20);
 });
+test('trocar a cor na rua repinta a casa sem ninguém sumir no caminho', async ({ page }) => {
+  await street(page, 900); const before = await wall(page);
+  await page.locator('#map-toggle').click(); await page.getByRole('button', { name: 'Organizar', exact: true }).click();
+  await page.getByRole('button', { name: /^Ações de Minha casa/ }).click(); await page.getByText('Nome e cores').click();
+  // Every frame from the tap on: Bia's yellow shirt must be on the canvas, with the old wall or the new one.
+  const at = await point(page, 900, 475);
+  await page.evaluate(({ x, y }) => {
+    const canvas = document.querySelector('canvas')!, box = canvas.getBoundingClientRect(), seen = { frames: 0, missing: 0 }; Object.assign(window, { seen });
+    const look = () => {
+      const k = canvas.width / box.width, d = canvas.getContext('2d')!.getImageData((x - box.x - 8) * k, (y - box.y - 8) * k, 16 * k, 16 * k).data;
+      let yellow = 0; for (let i = 0; i < d.length; i += 4) if (d[i]! > 200 && d[i + 1]! > 140 && d[i + 2]! < 130) yellow++;
+      seen.frames++; if (!yellow) seen.missing++; requestAnimationFrame(look);
+    };
+    look();
+  }, at);
+  await page.getByRole('button', { name: 'Cor Rosa', exact: true }).click();
+  await expect(page.locator('canvas')).toHaveAttribute('data-ready', 'true');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { seen: { frames: number } }).seen.frames)).toBeGreaterThan(20);
+  expect(await page.evaluate(() => (window as unknown as { seen: { missing: number } }).seen.missing)).toBe(0);
+  if (await page.locator('#room-dialog').isVisible()) await page.keyboard.press('Escape');
+  await expect(page.locator('#room-dialog')).toBeHidden();
+  const after = await wall(page); expect(after[2]! - after[1]!).toBeGreaterThan(before[2]! - before[1]! + 20);
+});

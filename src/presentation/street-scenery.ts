@@ -24,11 +24,13 @@ function groundTile() {
   const slab = streetTile / 8, near = hills[2]!;
   const copses = repeat(6, n => { const x = 60 + n * 147, y = near.at(x) + 3; return `<g fill="${n % 2 ? '#93b98d' : '#9dc095'}"><circle cx="${x}" cy="${y - 8}" r="13"/><circle cx="${x + 15}" cy="${y - 4}" r="10"/><circle cx="${x - 14}" cy="${y - 3}" r="9"/></g>`; });
   const tufts = repeat(14, n => `<path d="M${26 + n * 63} ${378 + n * 29 % 64}q-1-7-5-10m5 10q0-8 1-13m-1 13q2-6 6-9" fill="none" stroke="#a5c187" stroke-width="2" stroke-linecap="round"/>`);
-  const slabs = repeat(8, n => `<path d="M${n * slab} 458V562M${n * slab + slab / 2} 508V562" stroke="#d8c7ac" stroke-width="1.5"/>${n % 3 === 1 ? `<path d="M${n * slab} 458h${slab}v50h-${slab}Z" fill="#e9d8bb" opacity=".6"/>` : ''}`);
+  const slabs = repeat(8, n => `<path d="M${n * slab} 458V562M${n * slab + slab / 2} 508V562" stroke="#d8c7ac" stroke-width="1.5"/>${n % 3 === 1 ? `<path d="M${n * slab} 458h${slab}v50h-${slab}Z" fill="#e9d8bb" opacity=".6"/>` : ''}`)
+    // The joint on the seam: each tile draws its half.
+    + `<path d="M${streetTile} 458V562" stroke="#d8c7ac" stroke-width="1.5"/>`;
   return `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c9e5f0"/><stop offset="1" stop-color="#f6f6e8"/></linearGradient><linearGradient id="grass" x2="0" y2="1"><stop stop-color="#d3e6b6"/><stop offset="1" stop-color="#bfd99f"/></linearGradient></defs>`
     + `<rect y="0" width="${streetTile}" height="350" fill="url(#sky)"/>${hills.map(hillPath).join('')}${copses}<rect y="345" width="${streetTile}" height="115" fill="url(#grass)"/>${tufts}`
     + `<rect y="456" width="${streetTile}" height="108" fill="#f1e3cb"/>${slabs}<path d="M0 508H${streetTile}" stroke="#d8c7ac" stroke-width="1.5"/><path d="M0 457H${streetTile}" stroke="#bfae92" stroke-width="2.5"/>`
-    + `<rect y="561" width="${streetTile}" height="11" fill="#ddd0ba"/>${repeat(16, n => `<path d="M${n * 55} 562v10" stroke="#c2b49b" stroke-width="1.5"/>`)}<path d="M0 561H${streetTile}M0 572H${streetTile}" stroke="#a99b84" stroke-width="2"/>`
+    + `<rect y="561" width="${streetTile}" height="11" fill="#ddd0ba"/>${repeat(17, n => `<path d="M${n * 55} 562v10" stroke="#c2b49b" stroke-width="1.5"/>`)}<path d="M0 561H${streetTile}M0 572H${streetTile}" stroke="#a99b84" stroke-width="2"/>`
     + `<rect y="573" width="${streetTile}" height="27" fill="#93a5aa"/>${repeat(8, n => `<rect x="${n * slab + 26}" y="586" width="58" height="5" rx="2" fill="#f3ecd6"/>`)}`;
 }
 const leaf = { line: '#6f9270', dark: '#8db585', mid: '#a5c994', light: '#c0dcab' };

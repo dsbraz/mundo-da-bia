@@ -70,6 +70,8 @@ test('W3L-23: depois da primeira colheita, as sementes de milho aparecem na prat
   await page.locator('#neighborhood-list').getByRole('button', { name: `Ir para ${market.name}`, exact: true }).click();
   await expect.poll(async () => (await readTown(page)).actors[0]!.location).toMatchObject({ kind: 'interior', building: market.id });
   if (await page.locator('#close-map').isVisible()) await page.locator('#close-map').click();
+  // Until the cover opens the canvas still tells the street's camera, and the shelf would be measured from there.
+  await expect(page.locator('canvas')).toHaveAttribute('data-transition', '');
   // The hall's last shelf carries what has been revealed.
   const shelves = market.layout.pieces.filter(p => p.kind === 'market-shelf').sort((a, b) => a.id - b.id), last = shelves.at(-1)!;
   await tap(page, ...onPieceAt(last));
