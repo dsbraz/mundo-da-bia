@@ -15,10 +15,17 @@ const scales: Record<PieceKind, readonly [number, number]> = {
   cushion: [.9, .9], neon: [1, 1], speaker: [.92, .94], mirror: [.94, .96], chair: [1, 1],
   'market-shelf': [1, 1], checkout: [1, 1], board: [1, 1], 'school-desk': [1, 1], toilet: [1, 1],
 };
+/** Whether a piece is drawn mirrored: the neon carries letters, so it reads the same whatever the save says. */
+export const mirrored = (piece: Piece) => piece.flipped && piece.kind !== 'neon';
 export function visualPiecePoint(piece: Piece, point: Point): Point {
   const box = pieceBounds[piece.kind], [x, y] = scales[piece.kind];
   const cx = piece.x + box.width / 2, cy = piece.y + box.height;
   return { x: cx + (point.x - cx) * x, y: cy + (point.y - cy) * y };
+}
+/** The piece as drawn (its furniture scale applied). */
+export function drawnBox(piece: Piece): { x: number; y: number; width: number; height: number } {
+  const box = pieceBounds[piece.kind], a = visualPiecePoint(piece, { x: piece.x, y: piece.y }), b = visualPiecePoint(piece, { x: piece.x + box.width, y: piece.y + box.height });
+  return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
 }
 export function logicalPiecePoint(piece: Piece, point: Point): Point {
   const box = pieceBounds[piece.kind], [x, y] = scales[piece.kind];

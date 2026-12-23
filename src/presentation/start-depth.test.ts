@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { initialWorld } from '../domain/world';
 import { actorDepth, pieceDepth } from './piece-art';
-import { drawnBox } from './drop-target';
+import { drawnBox } from './furniture-scale';
 
 // Lot 6B: in a new game nobody standing starts with legs behind a piece (the Bia's behind the coffee table): wherever a piece drawn in
 // front of someone overlaps their legs (60 wide, 90 up from the feet), it must be drawn behind them.

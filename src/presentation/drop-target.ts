@@ -1,10 +1,9 @@
 import type Phaser from 'phaser';
-import { pieceBounds } from '../domain/layout';
 import { occupant, seatPiece, seatPoint } from '../domain/seats';
-import type { Action, Actor, ActorId, Piece, Point, World } from '../domain/types';
+import type { Action, Actor, ActorId, Point, World } from '../domain/types';
 import { onFloor } from './floor-band';
 import { standingSpot } from './walking-path';
-import { visualPiecePoint } from './furniture-scale';
+import { drawnBox, visualPiecePoint } from './furniture-scale';
 import { seatAt } from './furniture-targets';
 import { glassOf } from './mirror-glass';
 import { pieceDepth } from './piece-art';
@@ -16,11 +15,6 @@ export type DropTarget =
   | { kind: 'seat'; seat: string; by?: ActorId; box: Rect; at: Point; depth: number }
   | { kind: 'mirror'; piece: number; box: Rect; depth: number }
   | { kind: 'person'; actor: ActorId; box: Rect; depth: number };
-/** The piece as drawn (its furniture scale applied). */
-export function drawnBox(piece: Piece): Rect {
-  const box = pieceBounds[piece.kind], a = visualPiecePoint(piece, { x: piece.x, y: piece.y }), b = visualPiecePoint(piece, { x: piece.x + box.width, y: piece.y + box.height });
-  return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
-}
 /** Someone else in the room whose feet overlap `feet` (35 across, 45 deep) (W3L-14: a drop there is a hug), the nearest. */
 export function hugTarget(world: World, mover: ActorId, feet: Point): Actor | undefined {
   const near = world.actors.filter(a => a.id !== mover && a.room === world.room && Math.abs(a.x - feet.x) <= 35 && Math.abs(a.y - feet.y) <= 45);

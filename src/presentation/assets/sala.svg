@@ -153,7 +153,7 @@
       <path d="M917 356V257l15-14" fill="none" stroke="#26333b" stroke-width="4"/>
       <rect x="925" y="234" width="23" height="10" rx="5" fill="url(#material-26)" transform="rotate(-35 936 239)"/>
     </g>
-    <g id="lamp-base">
+    <g id="lamp-base" stroke="#6d625b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
       <ellipse cx="54" cy="424" rx="42" ry="12" fill="url(#material-27)" />
       <path d="M50 227v191q4 7 9 0V227Z" fill="url(#material-28)" />
       <path d="M77 227v45" stroke-width="2" />

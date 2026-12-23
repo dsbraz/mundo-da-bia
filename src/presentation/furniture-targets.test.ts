@@ -1,4 +1,4 @@
-import { visualPiecePoint } from './furniture-scale';
+import { mirrored, visualPiecePoint } from './furniture-scale';
 import { fixture } from '../domain/layout';
 import type { PieceKind } from '../domain/types';
 import { expect, it } from 'vitest';
@@ -94,4 +94,10 @@ it('tapping the stage starts the show from the scene, not from the panel', () =>
   const world = initialWorld(), stage = world.layout.pieces.find(p => p.kind === 'stage')!;
   expect(equipmentAction(world, 'bia', visualPiecePoint(stage, { x: 915, y: 150 }))).toEqual({ type: 'show' });
   expect(equipmentAction(world, 'bia', { x: 500, y: 520 })).toBeNull();
+});
+it('o neon espelhado continua legível: só ele ignora o espelho no desenho', () => {
+  const sofa = fixture(initialWorld(), 'sofa', 'sala')!;
+  expect(mirrored({ ...sofa, flipped: true })).toBe(true);
+  expect(mirrored({ ...sofa, flipped: false })).toBe(false);
+  expect(mirrored({ ...sofa, kind: 'neon', flipped: true })).toBe(false);
 });

@@ -5,6 +5,7 @@ import { palettes } from '../content/furnishings';
 import { roomArchitecture, svgUrl } from './architecture-art';
 import { pieceImage } from './piece-assets';
 import { pieceDepth } from './piece-art';
+import { mirrored } from './furniture-scale';
 
 export function roomThumbnail(world: World, id: RoomId) {
   const room = world.layout.rooms[id]!, width = roomWidths[room.size];
@@ -18,7 +19,7 @@ export function roomThumbnail(world: World, id: RoomId) {
   pieces.forEach(piece => {
     const bounds = pieceBounds[piece.kind];
     const image = document.createElement('img'); image.src = pieceImage(piece.kind, piece.color, true); image.alt = ''; image.draggable = false; image.dataset.piece = String(piece.id);
-    image.style.cssText = `left:${piece.x / width * 100}%;top:${piece.y / 6}%;width:${bounds.width / width * 100}%;height:${bounds.height / 6}%;transform:scaleX(${piece.flipped ? -1 : 1})`;
+    image.style.cssText = `left:${piece.x / width * 100}%;top:${piece.y / 6}%;width:${bounds.width / width * 100}%;height:${bounds.height / 6}%;transform:scaleX(${mirrored(piece) ? -1 : 1})`;
     picture.append(image);
   });
   return picture;

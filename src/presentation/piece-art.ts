@@ -9,6 +9,7 @@ import { ballSize } from './ball-motion';
 import { visualContext } from './pose';
 import { deskKinds } from '../domain/school';
 import { itemKind } from '../domain/item-kind';
+import { drawnBox, mirrored } from './furniture-scale';
 import { floorTop } from './floor-band';
 import { drawnUse, drawUse } from './use-effects';
 import { itemTexture } from './art-sheet';
@@ -29,8 +30,8 @@ export function drawPieces(scene: Phaser.Scene, state: World, wardrobe: boolean,
     const container = drawPiece(scene, piece, state, wardrobe); pieces.set(piece.id, container);
     seatFront(scene, piece, state);
     if (selected === piece.id) {
-      const box = pieceBounds[piece.kind];
-      container.add(scene.add.rectangle(box.width / 2, box.height / 2, box.width + 6, box.height + 6)
+      const box = drawnBox(piece);
+      container.add(scene.add.rectangle(box.x - piece.x + box.width / 2, box.y - piece.y + box.height / 2, box.width + 6, box.height + 6)
         .setStrokeStyle(2, 0x477e86).setFillStyle(0xffffff, 0.06));
     }
   });
@@ -42,7 +43,7 @@ export function drawPiece(scene: Phaser.Scene, piece: Piece, state: World, wardr
   const parts = partsFor(piece, state, wardrobe);
   const box = pieceBounds[piece.kind];
   if (!['rug', 'picture', 'neon', 'cushion', 'board'].includes(piece.kind)) container.add(contactShadow(scene, box.width / 2, box.height - 3, box.width * .76, 8, 0x625642));
-  parts.forEach(part => container.add(scene.add.image(box.width / 2, box.height / 2, `piece-${part}-${piece.color}`).setFlipX(piece.flipped).setDisplaySize(box.width, box.height)));
+  parts.forEach(part => container.add(scene.add.image(box.width / 2, box.height / 2, `piece-${part}-${piece.color}`).setFlipX(mirrored(piece)).setDisplaySize(box.width, box.height)));
   // A piece that is on shows its drawn effect, never text (W3L-09). The bench pieces show steam only while cooking (kitchen-art) and the
   // mirror answers with the reflection (W3L-08): for them an old saved `active` draws nothing.
   if (piece.active && drawnUse(piece.kind)) container.add(drawUse(scene, piece));
@@ -61,7 +62,7 @@ export function pickPiece(scene: Phaser.Scene, state: World, point: { x: number;
     const box = pieceBounds[piece.kind];
     const dx = Math.floor(point.x - piece.x); const dy = Math.floor(point.y - piece.y);
     if (dx < 0 || dy < 0 || dx >= box.width || dy >= box.height) return false;
-    const x = piece.flipped ? box.width - 1 - dx : dx;
+    const x = mirrored(piece) ? box.width - 1 - dx : dx;
     const keys = [`piece-${piece.kind}-${piece.color}`];
     if (piece.kind === 'lamp') keys.push(`piece-lamp-on-${piece.color}`);
     return keys.some(key => (scene.textures.getPixelAlpha(x * rasterScale, dy * rasterScale, key) ?? 0) > (piece.kind === 'lamp' ? 64 : 16));
