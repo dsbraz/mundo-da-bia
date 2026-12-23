@@ -73,8 +73,8 @@ export function actorDepth(state: World, actor: Actor) {
   if (!support) return Math.max(floorTop(state), actor.y);
   return pieceDepth(support) + (deskKinds.includes(support.kind) ? -1 : 1);
 }
-/** Whoever the finger carries, and what they hold, goes before every piece and everyone (all of them stand above 600). */
-export const carriedDepth = 900;
+/** Whoever the finger carries, and what they hold, goes before every piece and everyone (whose depths stay under 700), under the dark of a room with its lamp off (900). */
+export const carriedDepth = 800;
 
 export function objectDepth(state: World, item: import('../domain/types').Item) {
   const holder = state.actors.find(a => a.id === item.holder);

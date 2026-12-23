@@ -66,5 +66,5 @@ it('deitar e espelhar só mudam o desenho: o lugar guardado no save continua o d
   expect(supportedActor(plain.state, plain.actor).x - middle).toBeCloseTo(middle - supportedActor(mirrored.state, mirrored.actor).x);
 });
 it('quem está na mão passa na frente de qualquer móvel e de qualquer pessoa', () => {
-  expect(carriedDepth).toBeGreaterThan(600);
+  expect(carriedDepth).toBeGreaterThan(700); expect(carriedDepth + 2).toBeLessThan(900);
 });

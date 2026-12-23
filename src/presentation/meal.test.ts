@@ -3,7 +3,7 @@ import { initialWorld, transition } from '../domain/world';
 import { seatPoint } from '../domain/seats';
 import type { ActorId, Item, Piece, World } from '../domain/types';
 import { plateAt, plateSpot } from './meal';
-import { visualPiecePoint } from './furniture-scale';
+import { supportedActor, visualPiecePoint } from './furniture-scale';
 import { mealApproach } from './meal-walk';
 
 const dish = (holder: ActorId | null = null): Item =>
@@ -27,13 +27,20 @@ it('o prato vai para a mesa ao lado da cadeira, para o tampo do piquenique, ou p
   const outside = transition(picnic, { type: 'sit', actor: 'bia', seat: '41.1' }).state, bench = outside.layout.pieces.at(-1)!;
   expect(plateSpot(outside, who(outside, 'bia'))).toEqual({ ...visualPiecePoint(bench, { x: 692, y: 362 }), on: 'table' });
   const sofa = transition(standing(initialWorld()), { type: 'sit', actor: 'bia', seat: '2.0' }).state, bia = who(sofa, 'bia');
-  expect(plateSpot(sofa, bia)).toMatchObject({ x: bia.x, on: 'lap' });
+  expect(plateSpot(sofa, bia)).toMatchObject({ x: supportedActor(sofa, bia).x, on: 'lap' });
   expect(plateSpot(sofa, bia).y).toBeLessThan(bia.y);
   const far = withPieces(standing(initialWorld()), piece(42, 'chair', 860, 140));
   const alone = transition(far, { type: 'sit', actor: 'bia', seat: '42.0' }).state;
   expect(plateSpot(alone, who(alone, 'bia')).on).toBe('lap');
 });
 
+it('o prato fica diante de quem come como a figura é desenhada: atrás da escrivaninha, da carteira e no sofá', () => {
+  for (const [kind, seat] of [['desk', '41.0'], ['school-desk', '41.0'], ['sofa', '41.1']] as const) {
+    const state = transition(withPieces(standing(initialWorld()), piece(41, kind, 600, 300)), { type: 'sit', actor: 'bia', seat }).state, bia = who(state, 'bia');
+    expect(bia.seat, kind).toBe(seat);
+    expect(Math.abs(plateSpot(state, bia).x - supportedActor(state, bia).x), `${kind} ${seat}`).toBeLessThan(1);
+  }
+});
 it('o prato dividido (lote 6B) fica no tampo entre os dois que dividem', () => {
   const picnic = withPieces(standing(initialWorld()), piece(41, 'picnic-table', 600, 300));
   const both = transition(transition(picnic, { type: 'sit', actor: 'bia', seat: '41.0' }).state, { type: 'sit', actor: 'leo', seat: '41.2' }).state;

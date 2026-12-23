@@ -62,3 +62,21 @@ test('tocar no rosto de quem está na carteira, na cama ou no piquenique escolhe
   const after = await read(page);
   for (const id of ['leo', 'rui']) expect(after.actors.find(a => a.id === id)!.seat).toBe(shown.actors.find(a => a.id === id)!.seat);
 });
+
+for (const flipped of [false, true]) test(`na escrivaninha${flipped ? ' espelhada' : ''}, tocar no rosto escolhe quem está atrás dela e arrastar pelo rosto tira do assento`, async ({ page }) => {
+  let world = twoBeds();
+  world.layout.pieces = [...world.layout.pieces.filter(p => p.room === 'sala'), { id: 12, kind: 'desk', room: 'quarto', x: 500, y: 295, color: 'original', flipped }];
+  world.actors = world.actors.map(a => a.id === 'leo' ? { ...a, room: 'quarto' } : a.id === 'bia' ? { ...a, x: 200 } : a);
+  world = transition(world, { type: 'sit', actor: 'leo', seat: '12.0' }).state;
+  await page.addInitScript(value => { if (!localStorage.getItem('mundo-da-bia:neighborhood:v2')) localStorage.setItem('mundo-da-bia:neighborhood:v2', value); },
+    encodeNeighborhood(migrateNeighborhood(initialAlbum(world)) as never));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  const shown = await read(page), leo = shown.actors.find(a => a.id === 'leo')!;
+  expect(leo.seat).toBe('12.0');
+  const drawn = supportedActor(shown, leo), face = posePoint(drawn, { x: 0, y: -figureHeight(drawn) * .72 });
+  await tap(page, face.x, face.y);
+  await expect(page.locator('#selected')).toHaveText('Léo');
+  await drag(page, [face.x, face.y], [380, 420]);
+  await expect.poll(async () => (await read(page)).actors.find(a => a.id === 'leo')!.seat).toBeNull();
+});

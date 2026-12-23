@@ -3,7 +3,7 @@ import { pieceBounds } from '../domain/layout';
 import { seatPiece, seatPoint } from '../domain/seats';
 import type { Actor, Piece, PieceKind, Point, World } from '../domain/types';
 import { reducedMotion } from './motion';
-import { visualPiecePoint } from './furniture-scale';
+import { supportedActor, visualPiecePoint } from './furniture-scale';
 import { hex } from './palette';
 import { contextScale, visualContext } from './pose';
 
@@ -26,8 +26,8 @@ export function plateSpot(world: World, actor: Actor, mate?: Actor): Point & { o
     const top = visualPiecePoint(table, { x: Math.max(left, Math.min(right, x)), y: table.y + tops[table.kind]! });
     return { ...top, on: 'table' };
   }
-  const scale = contextScale(visualContext(world));
-  return { x: actor.x, y: actor.y - (actor.kind === 'cat' ? 10 : 70) * scale, on: 'lap' };
+  const scale = contextScale(visualContext(world)), drawn = supportedActor(world, actor);
+  return { x: drawn.x, y: drawn.y - (actor.kind === 'cat' ? 10 : 70) * scale, on: 'lap' };
 }
 function tableBeside(world: World, seat: Piece, point: Point): Piece | undefined {
   if (seat.kind === 'picnic-table') return seat;
