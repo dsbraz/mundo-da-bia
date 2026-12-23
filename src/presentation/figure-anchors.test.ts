@@ -68,3 +68,10 @@ it('deitar e espelhar só mudam o desenho: o lugar guardado no save continua o d
 it('quem está na mão passa na frente de qualquer móvel e de qualquer pessoa', () => {
   expect(carriedDepth).toBeGreaterThan(700); expect(carriedDepth + 2).toBeLessThan(900);
 });
+it('nas pontas do piquenique, o corpo fica sobre o banco desenhado (de 11 a 229 na peça)', () => {
+  for (const flipped of [false, true]) for (const slot of [0, 3]) {
+    const { state, actor, piece } = seated('bia', 'picnic-table', slot, flipped), x = supportedActor(state, actor).x;
+    expect(x, `${slot} ${flipped}`).toBeGreaterThan(visualPiecePoint(piece, { x: 311, y: 404 }).x + 4);
+    expect(x, `${slot} ${flipped}`).toBeLessThan(visualPiecePoint(piece, { x: 529, y: 404 }).x - 4);
+  }
+});

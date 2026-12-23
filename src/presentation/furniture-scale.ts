@@ -35,7 +35,7 @@ export function furnitureTransform(kind: PieceKind) {
 function seatShift(piece: Piece, seat: string): Point {
   if (piece.kind === 'bed') return { x: 0, y: -58 };
   if (piece.kind === 'desk') return { x: -46, y: 0 };
-  return piece.kind === 'picnic-table' ? { x: (parseSeat(seat)!.slot - 1.5) * 16, y: 0 } : { x: 0, y: 0 };
+  return piece.kind === 'picnic-table' ? { x: (parseSeat(seat)!.slot - 1.5) * 12.5, y: 0 } : { x: 0, y: 0 };
 }
 /** Where a character is drawn: on its seat's drawn piece (lying on a bed), or with the feet on the painted floor. */
 export function supportedActor(world: World, actor: Actor): Posed {
