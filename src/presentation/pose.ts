@@ -1,4 +1,4 @@
-import { lying, sitting } from './posture';
+import { atDesk, lying, sitting } from './posture';
 import type { Actor, Point } from '../domain/types';
 import { isAdult } from '../domain/family';
 export type VisualContext = 'interior' | 'street';
@@ -18,8 +18,19 @@ export const ringClearance = (actor: Pick<Actor, 'id' | 'kind'>) => actor.kind =
 /** How much taller than a child's drawing: every height measured on a child's figure (knees, hand, seat, head) scales by it. */
 export const stature = (actor: Pick<Actor, 'id' | 'kind'>) => actor.kind === 'cat' ? 1 : figureHeight(actor) / 220;
 /** How far the body sinks into a seat: a grown-up's longer thighs take it lower (in proportion to its height), so the hips rest on the
- *  cushion. */
-export const seatDrop = (actor: Pick<Actor, 'id' | 'kind'>) => isAdult(actor.id) ? 22 + 24 * (figureHeight(actor) - 220) / 66 : 22;
+ *  cushion; a cat sits on its paws. */
+export const seatDrop = (actor: Pick<Actor, 'id' | 'kind'>) => actor.kind === 'cat' ? 0 : isAdult(actor.id) ? 22 + 24 * (figureHeight(actor) - 220) / 66 : 22;
+/** The body from above the feet, lying down: where its middle is (from the feet, scene units) and how long it is. */
+export function bodySpan(actor: Actor) {
+  const width = figureHeight(actor) * actorScale(actor);
+  return { x: lyingShift(actor) - width / 2, width };
+}
+/** Where the "z z Z" of whoever sleeps goes (from the feet): above the head on the pillow, above a curled cat, or beside a standing head. */
+export function sleepMark(actor: Actor, context: VisualContext = 'interior'): Point {
+  if (lying(actor)) return { x: bodySpan(actor).x - bodySpan(actor).width / 2 + 14, y: -72 };
+  const scale = contextScale(context);
+  return actor.kind === 'cat' ? { x: -34 * scale, y: -88 * scale } : { x: 24 * scale, y: -185 * scale };
+}
 /** A grown-up lying in bed is drawn that much toward the foot of the bed, so the head rests on the pillow where a child's does. */
 export const lyingShift = (actor: Actor) => lying(actor) ? (figureHeight(actor) - 220) * actorScale(actor) : 0;
 export function posePoint(actor: Actor, point: Point, context: VisualContext = 'interior'): Point {
@@ -28,10 +39,13 @@ export function posePoint(actor: Actor, point: Point, context: VisualContext = '
   return { x: actor.x + lyingShift(actor) + (point.x * Math.cos(angle) - point.y * Math.sin(angle)) * scale,
     y: actor.y + (point.x * Math.sin(angle) + point.y * Math.cos(angle) + y) * scale };
 }
-/** Where a held thing is (pose units): on the lap when seated; standing, a child's beside its hand, a grown-up's in its drawn right hand
+/** Where a held thing is (pose units): on the chest when lying, on the tabletop at a desk, before a cat's paws, on the lap when seated; standing, a child's beside its hand, a grown-up's in its drawn right hand
  *  (lot 8B: column 103, row 182.5 of `adult.svg`). */
 export function handAnchor(actor: Actor): Point {
   const scale = actorScale(actor), tall = stature(actor), k = figureHeight(actor) / artHeight(actor);
+  if (lying(actor)) return { x: 10, y: -(actor.kind === 'cat' ? 40 : 100 * tall) };
+  if (actor.kind === 'cat') return { x: 0, y: -14 / scale };
+  if (atDesk(actor)) return { x: 0, y: -68 / scale - seatDrop(actor) };
   if (sitting(actor)) return { x: 0, y: -38 / scale * tall - seatDrop(actor) };
   return isAdult(actor.id) ? { x: (103 - 70) * k, y: -(artHeight(actor) - 182.5) * k } : { x: 28 / scale, y: -55 / scale * tall };
 }

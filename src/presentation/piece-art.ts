@@ -7,6 +7,7 @@ import type { Actor, Piece, World } from '../domain/types';
 import { fridgeFoodSize, itemPoint, slotsFor } from './targets';
 import { ballSize } from './ball-motion';
 import { visualContext } from './pose';
+import { deskKinds } from '../domain/school';
 import { itemKind } from '../domain/item-kind';
 import { floorTop } from './floor-band';
 import { drawnUse, drawUse } from './use-effects';
@@ -69,8 +70,11 @@ export function pickPiece(scene: Phaser.Scene, state: World, point: { x: number;
 
 export function actorDepth(state: World, actor: Actor) {
   const support = actor.seat ? seatPiece(state, actor.seat, actor.room) : undefined;
-  return support ? pieceDepth(support) + 1 : Math.max(floorTop(state), actor.y);
+  if (!support) return Math.max(floorTop(state), actor.y);
+  return pieceDepth(support) + (deskKinds.includes(support.kind) ? -1 : 1);
 }
+/** Whoever the finger carries, and what they hold, goes before every piece and everyone (all of them stand above 600). */
+export const carriedDepth = 900;
 
 export function objectDepth(state: World, item: import('../domain/types').Item) {
   const holder = state.actors.find(a => a.id === item.holder);
@@ -79,8 +83,9 @@ export function objectDepth(state: World, item: import('../domain/types').Item) 
   return support ? pieceDepth(support) + 2 : item.y + 1;
 }
 
+/** The cats' bed has a rim before whoever lies in it: its lowest rows are drawn again over them. */
 function seatFront(scene: Phaser.Scene, piece: Piece, state: World) {
-  if (!state.actors.some(a => sitsOn(a, piece))) return;
+  if (piece.kind !== 'cat-bed' || !state.actors.some(a => sitsOn(a, piece))) return;
   const box = pieceBounds[piece.kind], top = Math.round(box.height * .82);
   scene.add.image(piece.x + box.width / 2, piece.y + box.height / 2, `piece-${piece.kind}-${piece.color}`)
     .setDisplaySize(box.width, box.height).setFlipX(piece.flipped).setCrop(0, top * rasterScale, box.width * rasterScale, (box.height - top) * rasterScale).setDepth(pieceDepth(piece) + 2);

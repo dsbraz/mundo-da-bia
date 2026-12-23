@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 
-/** Where a seated pupil's notebook lies (scene units from her seat point): on her lap, in front of her. */
-const lap = { x: 0, y: -44, width: 30, height: 19 };
+/** Where a seated pupil's notebook lies (scene units from her seat point): on the desk she sits behind, in front of her. */
+const desktop = { x: 0, y: -63, width: 30, height: 19 };
 /** The pencil's tip `elapsed` ms into the copying: small scribbles left to right along the notebook's lines (still with reduced motion). */
 export function pencilTip(elapsed: number, reduced: boolean, seed: number): { x: number; y: number } {
   if (reduced) return { x: 4, y: 0 };
@@ -19,14 +19,14 @@ export function drawClass(g: Phaser.GameObjects.Graphics | null, pupils: readonl
   pupils.forEach((f, n) => f.setData('arms', copying && handUp(n, elapsed, reduced) ? 1 : 0));
   if (g?.scene) drawNotebooks(g, pupils, elapsed, copying, reduced);
 }
-/** The class copying the board (lot 8D): a small open notebook on each pupil's lap, and her pencil writing in it. Pupils with a hand
+/** The class copying the board (lot 8D): a small open notebook on each pupil's desk, and her pencil writing in it. Pupils with a hand
  *  up (`arms` set) are not writing. */
 function drawNotebooks(g: Phaser.GameObjects.Graphics, pupils: readonly Phaser.GameObjects.Container[], elapsed: number, copying: boolean, reduced: boolean) {
-  g.clear().setDepth(Math.max(0, ...pupils.map(f => f.depth)) + 1);
+  g.clear().setDepth(Math.max(0, ...pupils.map(f => f.depth)) + 2);
   if (!copying) return;
   pupils.forEach((figure, n) => {
     if (Number(figure.getData('arms') ?? 0) > .5) return;
-    const x = figure.x + lap.x, y = figure.y + lap.y, w = lap.width, h = lap.height;
+    const x = figure.x + desktop.x, y = figure.y + desktop.y, w = desktop.width, h = desktop.height;
     g.fillStyle(0xfffdf7, 1).lineStyle(1.6, 0x786c62, 1).fillRect(x - w / 2, y - h / 2, w, h).strokeRect(x - w / 2, y - h / 2, w, h);
     g.lineStyle(1.2, 0x8db7d1, 1).lineBetween(x, y - h / 2, x, y + h / 2);
     [-3, 3].forEach(dy => g.lineBetween(x - w / 2 + 3, y + dy, x - 2, y + dy).lineBetween(x + 2, y + dy, x + w / 2 - 3, y + dy));

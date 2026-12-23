@@ -1,7 +1,7 @@
 import { lying } from './posture';
 import type Phaser from 'phaser';
 import type { VisualContext } from './pose';
-import { actorScale, contextScale, figureHeight, lyingShift, seatDrop, stature } from './pose';
+import { actorScale, bodySpan, contextScale, figureHeight, seatDrop } from './pose';
 import { textStyle } from './text-style';
 import { hex } from './palette';
 import type { Actor } from '../domain/types';
@@ -12,7 +12,7 @@ const labelHeight = 30;
 /** Vertical anchors (relative to the feet) and scales for the selected label and the star right above it. */
 export function selectionLayout(actor: Actor, context?: VisualContext) {
   const starScale = contextScale(context), labelScale = Math.max(.75, starScale), rise = labelHeight * labelScale + (starRadius + 2) * starScale;
-  if (lying(actor)) return { x: -80 * stature(actor) + lyingShift(actor), labelBottom: -70, star: -70 - rise, labelScale, starScale };
+  if (lying(actor)) return { x: bodySpan(actor).x, labelBottom: -70, star: -70 - rise, labelScale, starScale };
   const head = -figureHeight(actor) * actorScale(actor, context);
   const seated = actor.seat ? seatDrop(actor) * actorScale(actor, context) : 0;
   return { x: 0, labelBottom: head + seated - 6, star: head + seated - 6 - rise, labelScale, starScale };

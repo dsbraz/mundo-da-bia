@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { initialWorld } from '../src/domain/world';
 import { initialAlbum } from '../src/domain/houses';
 import { migrateNeighborhood } from '../src/domain/neighborhood';
 import { encodeNeighborhood } from '../src/persistence/neighborhood';
 import { fromPiece } from '../src/domain/layout';
-import { visualPiecePoint } from '../src/presentation/furniture-scale';
+import { initialWorld, transition } from '../src/domain/world';
+import { supportedActor, visualPiecePoint } from '../src/presentation/furniture-scale';
+import { figureHeight, posePoint } from '../src/presentation/pose';
 import type { Piece, World } from '../src/domain/types';
-import { drag, read, ready } from './helpers';
+import { drag, read, ready, tap } from './helpers';
 
 /** A guest room with two beds side by side; Bia stands in it. */
 function twoBeds(): World {
@@ -32,4 +33,32 @@ test('soltar a Bia na segunda cama de um quarto com duas camas a deita ali', asy
   await drag(page, [bia.x, bia.y - 110], [mattress.x, mattress.y]);
   await expect.poll(async () => (await read(page)).actors.find(a => a.id === 'bia')).toMatchObject({ seat: '11.0', resting: true });
   await page.screenshot({ path: 'reports/wave3-life-1b/second-bed-1024.png' });
+});
+
+// The bodies at a desk, in bed and at the picnic table are drawn away from the seat's saved place: the touch follows the drawing.
+test('tocar no rosto de quem está na carteira, na cama ou no piquenique escolhe essa pessoa, e o save não muda', async ({ page }) => {
+  let world = twoBeds();
+  const put = (id: number, kind: Piece['kind'], x: number, y: number): Piece => ({ id, kind, room: 'quarto', x, y, color: 'original', flipped: false });
+  world.layout.pieces = [...world.layout.pieces.filter(p => p.room === 'sala' || p.id === 8), put(12, 'school-desk', 440, 320), put(13, 'picnic-table', 660, 290)];
+  world.layout.nextId = 14;
+  world.actors = world.actors.map(a => ['leo', 'luna', 'rui'].includes(a.id) ? { ...a, room: 'quarto', x: 330 } : a.id === 'bia' ? { ...a, x: 200 } : a);
+  for (const [actor, seat] of [['leo', '12.0'], ['rui', '13.1']] as const) world = transition(world, { type: 'sit', actor, seat }).state;
+  await page.addInitScript(value => { if (!localStorage.getItem('mundo-da-bia:neighborhood:v2')) localStorage.setItem('mundo-da-bia:neighborhood:v2', value); },
+    encodeNeighborhood(migrateNeighborhood(initialAlbum(world)) as never));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  // The morning gets everyone out of bed, so the Luna is laid there now.
+  const bed = world.layout.pieces.find(p => p.id === 8)!, mattress = visualPiecePoint(bed, fromPiece(bed, { x: 790, y: 330 }));
+  await drag(page, [330, 420], [mattress.x, mattress.y]);
+  await expect.poll(async () => (await read(page)).actors.find(a => a.id === 'luna')!.seat).toBe('8.0');
+  const shown = await read(page);
+  for (const [id, name] of [['leo', 'Léo'], ['luna', 'Luna'], ['rui', 'Rui']] as const) {
+    const actor = supportedActor(shown, shown.actors.find(a => a.id === id)!), face = posePoint(actor, { x: 0, y: -figureHeight(actor) * .72 });
+    expect(actor.seat, id).not.toBeNull();
+    await tap(page, face.x, face.y);
+    await expect(page.locator('#selected')).toHaveText(name);
+  }
+  await page.reload(); await expect(page.locator('canvas')).toHaveAttribute('data-ready', 'true');
+  const after = await read(page);
+  for (const id of ['leo', 'rui']) expect(after.actors.find(a => a.id === id)!.seat).toBe(shown.actors.find(a => a.id === id)!.seat);
 });

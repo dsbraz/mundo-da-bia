@@ -1,5 +1,5 @@
 import { pieceBounds } from '../domain/layout';
-import { seatPiece } from '../domain/seats';
+import { parseSeat, seatPiece } from '../domain/seats';
 import { posed } from './posture';
 import type { Posed } from './posture';
 import type { Actor, Piece, PieceKind, Point, World } from '../domain/types';
@@ -29,8 +29,18 @@ export function furnitureTransform(kind: PieceKind) {
   const box = pieceBounds[kind], [x, y] = scales[kind];
   return `translate(${(box.x + box.width / 2) * (1 - x)} ${(box.y + box.height) * (1 - y)}) scale(${x} ${y})`;
 }
+/** Where a seat's body is drawn, from the seat itself (scene units, mirrored with the piece). The seat's own place stays as saved: a save
+ *  is only read when whoever sits stands exactly on it. Lying, the head goes up to the pillow; at the desk she leaves the laptop's screen
+ *  free; the four at a picnic table spread along the bench. */
+function seatShift(piece: Piece, seat: string): Point {
+  if (piece.kind === 'bed') return { x: 0, y: -58 };
+  if (piece.kind === 'desk') return { x: -46, y: 0 };
+  return piece.kind === 'picnic-table' ? { x: (parseSeat(seat)!.slot - 1.5) * 16, y: 0 } : { x: 0, y: 0 };
+}
 /** Where a character is drawn: on its seat's drawn piece (lying on a bed), or with the feet on the painted floor. */
 export function supportedActor(world: World, actor: Actor): Posed {
   const piece = actor.seat ? seatPiece(world, actor.seat, actor.room) : undefined;
-  return piece ? { ...posed(world, actor), ...visualPiecePoint(piece, actor) } : { ...actor, y: Math.max(floorTop(world), actor.y) };
+  if (!piece) return { ...actor, y: Math.max(floorTop(world), actor.y) };
+  const at = visualPiecePoint(piece, actor), shift = seatShift(piece, actor.seat!);
+  return { ...posed(world, actor), x: at.x + (piece.flipped ? -shift.x : shift.x), y: at.y + shift.y };
 }

@@ -7,7 +7,7 @@ import type { ActorId, ItemId, Layout, PieceKind, RoomId } from './types';
 import type { Location, Neighborhood, Resident } from './neighborhood-types';
 
 /** What a pupil sits at: the school desk, or any creation desk (classrooms from before the school desk keep working). */
-const deskKinds: readonly PieceKind[] = ['school-desk', 'desk'];
+export const deskKinds: readonly PieceKind[] = ['school-desk', 'desk'];
 /** A place is what it holds (§3.6): a room with a board and a desk is a school, in any building. */
 export function isSchool(layout: Layout, room: RoomId): boolean {
   const kinds = layout.pieces.filter(p => p.room === room).map(p => p.kind);

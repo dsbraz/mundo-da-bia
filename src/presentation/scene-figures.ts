@@ -4,7 +4,7 @@ import { supportedActor } from './furniture-scale';
 import { contextScale, stature, visualContext } from './pose';
 import { actorLabel, drawActor } from './art';
 import { drawSelection } from './selection-art';
-import { actorDepth } from './piece-art';
+import { actorDepth, carriedDepth } from './piece-art';
 import { handPoint } from './targets';
 import { followBook } from './book-art';
 import { trackSteps } from './scene-life';
@@ -22,6 +22,8 @@ export interface FigureState {
   scene: Phaser.Scene; world: World; figures: Figure[]; objects: Phaser.GameObjects.Image[]; gaze: Map<ActorId, number>;
   weight: ReturnType<typeof weightFigures>; moving: ActorId | null;
 }
+/** The depth of a figure on the move: carried by the finger, before everything. */
+const movingDepth = (world: World, preview: Actor, held: boolean) => held ? carriedDepth : actorDepth(world, preview);
 /** Moves `id`'s figure (and what it holds) to `point`, carried by the finger or walking; without `point` it goes back to its place.
  *  Returns who is moving now. */
 export function moveFigure(s: FigureState, id: ActorId | null, point: Point | null, carried: boolean): ActorId | null {
@@ -30,7 +32,7 @@ export function moveFigure(s: FigureState, id: ActorId | null, point: Point | nu
   const actor = s.world.actors.find(a => a.id === active)!;
   const destination = point ?? supportedActor(s.world, actor);
   const preview = point ? { ...actor, ...point, seat: null } : actor;
-  const depth = actorDepth(s.world, preview);
+  const depth = movingDepth(s.world, preview, carried && !!point);
   const figure = s.figures.find(f => f.name === active);
   if (figure) s.scene.tweens.killTweensOf(figure);
   trackSteps(figure, carried ? null : point, s.gaze);

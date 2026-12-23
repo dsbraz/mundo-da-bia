@@ -63,7 +63,7 @@ it('objeto na mão acompanha o corpo deitado', () => {
   state = transition(state, { type: 'room', room: 'quarto' }).state;
   state = transition(state, { type: 'summon' }).state;
   state = transition(state, { type: 'sit', actor: 'bia', seat: '8.0' }).state;
-  expect(itemPoint(state, state.items[3]!)).toEqual({ x: 733.2, y: 336 });
+  expect(itemPoint(state, state.items[3]!)).toEqual({ x: 702.2, y: 297.4 }); // on the chest of the drawn body
 });
 
 it('soltar um objeto sobre o sofá não teletransporta quem o estava segurando', () => {
