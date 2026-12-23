@@ -111,3 +111,15 @@ Os 55 achados não viram uma lista de 55 consertos: entram nos pacotes de refino
 - **Pés sobre o móvel (rooms-11):** não corrigido. Quem para nos últimos 20 px antes da base de um móvel é desenhado na frente dele. Mudar essa regra põe pernas atrás de móveis baixos, e mudar a posição desenhada separa a figura do lugar salvo.
 - **Perfil ao andar:** olhos, sobrancelhas e boca viram juntos para o lado do passo. Um perfil inteiro não sai das camadas atuais: nariz e bochechas fazem parte do desenho da cabeça, e cada roupa é um desenho de frente. Pede arte nova por personagem e por roupa.
 - **Saves:** os lugares dos assentos não mudam em `src/domain`, porque o save só é aceito com a pessoa exatamente no ponto do assento. O único toque ali foi exportar `deskKinds`.
+
+### Pacote D: decisões
+
+- **Ampliar (ui-2):** a cena fica no mesmo lugar, abaixo do cabeçalho. O painel da peça escolhida sai e volta em Decorar.
+- **Cabeçalho (ui-10, ui-11):** Brincar e Criar ficam no meio da tela nos dois modos. Os rostos do botão Turma diminuem para ele caber na linha.
+- **Aba tocada (ui-8):** o realce de quem passa o dedo ou o mouse não pinta mais por cima do botão escolhido.
+- **Celular deitado (ui-3, ui-7, ui-13):** com uma peça escolhida, o painel dela vira uma faixa com cores e botões, sob o catálogo. No Mapa, título e abas dividem a mesma linha. O livro de receitas ocupa a altura da tela e passa por cima do cabeçalho enquanto está aberto. A bancada e o mercado ganham altura, mas ainda rolam.
+- **Anel de ações (ui-5):** sem lugar inteiro de nenhum lado, vai para o lado em que cobre menos a fala.
+- **Turma (ui-9, ui-15):** o lápis fica na altura das pernas do retrato. Os adultos aparecem de corpo inteiro desde a primeira abertura, assim que a folha deles é lida.
+- **Neon (rooms-1):** nunca é desenhado espelhado, nem em saves antigos, e o botão Espelhar fica desligado para ele.
+- **Cômodos novos (rooms-2, rooms-5):** neon e quadro nascem na parede. No jardim e no parquinho a terceira peça continua mais ao fundo, agora entre as outras duas, e o lado direito fica livre para a amarelinha. Cômodos que já existem não mudam.
+- **Moldura da peça (rooms-10):** segue o tamanho desenhado. No guarda-roupa ainda sobra um pouco em cima, que é a margem da própria arte.
