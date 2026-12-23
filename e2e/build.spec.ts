@@ -8,8 +8,13 @@ test('esvaziar exige confirmação, desfaz, refaz e permite colorir e espelhar',
   await page.locator('#undo').click(); expect((await read(page)).layout.pieces).toEqual(original.layout.pieces); await page.locator('#redo').click();
   await tray(page, 'Atividades');
   await page.getByRole('button', { name: 'Adicionar Letreiro Palco Neon' }).click(); await closeTray(page);
-  await page.locator('#piece-colors button').nth(3).click(); await page.locator('#flip-piece').click();
-  expect((await read(page)).layout.pieces.at(-1)).toMatchObject({ kind: 'neon', color: 'rose', flipped: true });
+  await page.locator('#piece-colors button').nth(3).click();
+  expect((await read(page)).layout.pieces.at(-1)).toMatchObject({ kind: 'neon', color: 'rose' });
+  // The sign carries letters: it is never mirrored. Any other piece is.
+  await expect(page.locator('#flip-piece')).toBeDisabled();
+  await tray(page); await page.locator('.catalog-piece[data-kind="speaker"]').click(); await closeTray(page);
+  await page.locator('#flip-piece').click();
+  expect((await read(page)).layout.pieces.at(-1)).toMatchObject({ kind: 'speaker', flipped: true });
 });
 test('acabamentos e cópias de casas permanecem independentes', async ({ page }) => {
   await oneHouse(page); await ready(page); await page.locator('#build-toggle').click(); await tray(page, 'Atividades');

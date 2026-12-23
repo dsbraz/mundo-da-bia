@@ -91,9 +91,12 @@ test('catálogo: a prateleira e o caixa do mercado mostram a própria figura', a
 test('Turma: o lápis não cobre o rosto de quem está escolhido; Objetos: cartões da mesma linha têm a mesma altura', async ({ page }) => {
   await page.setViewportSize(tablet); await ready(page); await tray(page);
   const face = await box(page, '#cast .character-card:has(.rename:visible) .character img');
-  const pencil = await page.locator('#cast .rename:visible').evaluate(e => { const r = e.getBoundingClientRect(); return { x: r.right - 26, y: r.y + r.height / 2 - 13 }; });
+  const pencil = await page.locator('#cast .rename:visible').evaluate(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y + r.height / 2 - 13 }; });
   // The head is the upper half of the portrait.
   expect(pencil.y).toBeGreaterThanOrEqual(face.y + face.height * .4);
+  // The middle of the card still chooses the character.
+  const card = await box(page, '#cast .character-card:has(.rename:visible) .character');
+  expect(pencil.x).toBeGreaterThan(card.x + card.width / 2);
   await page.locator('[data-play-tab="objects"]').tap();
   const [first, second] = await page.locator('#objects .character-card > button:first-child').evaluateAll(all => all.map(e => e.getBoundingClientRect().height));
   expect(first).toBeCloseTo(second!, 0);
