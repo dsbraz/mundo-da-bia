@@ -101,7 +101,7 @@ export function applyReaction(figure: Container, pose: Container) {
   pose.setScale(base * (1 - squash / 2), base * (1 + squash));
   const lean = Number(figure.getData('lean') ?? 0);
   pose.x += Number(figure.getData('shake') ?? 0) + lean;
-  pose.y += Number(figure.getData('hop') ?? 0);
+  pose.y += Number(figure.getData('hop') ?? 0) - Number(figure.getData('lift') ?? 0);
   pose.rotation += Number(figure.getData('tilt') ?? 0) + lean * .003;
   const hands = pose.getByName<Phaser.GameObjects.Image>('hands');
   raiseArms(hands, figure, pose);

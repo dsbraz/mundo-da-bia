@@ -15,10 +15,18 @@ export function hugLean(a: Point, b: Point): number {
 }
 /** The shoulder line of `actor` above its feet (scene units): the arms start at row 102 of a person's sheet; a cat's back is 60 up. */
 export const shoulder = (actor: Actor) => (actor.kind === 'cat' ? 60 : (artHeight(actor) - 102) * figureHeight(actor) / artHeight(actor)) * actorScale(actor);
+/** How far a cat is picked up for the hug (scene units), so the arm round it stays at chest height. */
+export const hugLift = (actor: Actor) => actor.kind === 'cat' ? 38 : 0;
 /** The arm `from` puts around `to` (both already leaning in): from its near shoulder over the other's shoulders to a hand on the far side,
- *  at the shoulder height of the smaller of the two (a child hugs a grown-up round the waist; a grown-up reaches down to a child). */
+ *  at the shoulder height of the smaller of the two (a child hugs a grown-up round the waist; a grown-up reaches down to a child). A cat
+ *  is held up against the chest: the forearm crosses below its chin, never over its face. */
 export function armAround(from: Actor, to: Actor, leanFrom: number, leanTo: number) {
-  const side = Math.sign(to.x - from.x) || 1, start = { x: from.x + leanFrom + side * 16, y: from.y - shoulder(from) + 6 };
+  const side = Math.sign(to.x - from.x) || 1;
+  if (to.kind === 'cat') {
+    const start = { x: from.x + leanFrom + side * 8, y: to.y - hugLift(to) - 24 }, hand = { x: to.x + leanTo + side * 18, y: start.y + 2 };
+    return { start, bend: { x: (start.x + hand.x) / 2, y: start.y + 12 }, hand };
+  }
+  const start = { x: from.x + leanFrom + side * 16, y: from.y - shoulder(from) + 6 };
   const hand = { x: to.x + leanTo + side * 26, y: Math.max(to.y - shoulder(to), from.y - shoulder(from)) + 14 };
   return { start, bend: { x: (start.x + hand.x) / 2, y: Math.min(start.y, hand.y) - 14 }, hand };
 }
@@ -58,7 +66,7 @@ export function embrace(scene: Phaser.Scene, figures: readonly Figure[], a: Acto
   front.setDepth(Math.max(fa.depth, fb.depth) + .5);
   fa.setData('hugSide', Math.sign(b.x - a.x) || 1); fb.setData('hugSide', Math.sign(a.x - b.x) || -1);
   const arms = hugArms(scene.add.graphics().setDepth(front.depth + .1).setVisible(false), a, b, lean);
-  const set = (t: number) => { fa.setData('lean', lean.a * t); fb.setData('lean', lean.b * t); arms.setVisible(t > .7); };
+  const set = (t: number) => { fa.setData('lean', lean.a * t); fb.setData('lean', lean.b * t); if (a.kind === 'human') fb.setData('lift', hugLift(b) * t); arms.setVisible(t > .7); };
   const done = () => { set(0); front.setDepth(depth); fa.setData('hugSide', 0); fb.setData('hugSide', 0); arms.destroy(); if (navigator.webdriver) scene.game.canvas.dataset.embrace = ''; };
   if (navigator.webdriver) scene.game.canvas.dataset.embrace = `${a.id}:${b.id}:${Math.round(Math.abs(b.x + lean.b - a.x - lean.a))}`;
   if (reduced) { set(1); scene.time.delayedCall(hugMs, done); return; }

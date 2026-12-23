@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { initialWorld, transition } from '../domain/world';
-import { armAround, armPoints, hugFront, hugGap, hugLean, shoulder } from './hug-embrace';
+import { armAround, armPoints, hugFront, hugGap, hugLean, hugLift, shoulder } from './hug-embrace';
 
 const who = (world: ReturnType<typeof initialWorld>, id: string) => world.actors.find(a => a.id === id)!;
 it('no abraço os dois se inclinam até os corpos se sobreporem (lote 6B): o domínio guarda 70 entre os pés, o desenho só 34', () => {
@@ -25,6 +25,15 @@ it('o braço de quem chega passa por cima dos ombros do outro e a mão aparece d
   // A grown-up's shoulders are higher than a child's; a cat's back is low.
   expect(shoulder(who(world, 'daniel'))).toBeGreaterThan(shoulder(who(world, 'bia')) * 1.25);
   expect(shoulder(who(world, 'mimi'))).toBeLessThan(shoulder(who(world, 'bia')) / 2);
+});
+it('o gato é levantado para o abraço: o braço vai até ele na altura do peito, sem esticar até o chão', () => {
+  const world = initialWorld(), bia = { ...who(world, 'bia'), x: 490 }, mimi = { ...who(world, 'mimi'), x: 420, y: bia.y };
+  const arm = armAround(bia, mimi, -18, 18), other = armAround(bia, { ...who(world, 'leo'), x: 420, y: bia.y }, -18, 18);
+  expect(hugLift(mimi)).toBeGreaterThan(25); expect(hugLift(bia)).toBe(0);
+  // The cat's chin is 33 above its paws: the whole forearm passes below it.
+  for (const p of armPoints(arm)) expect(p.y).toBeGreaterThan(mimi.y - hugLift(mimi) - 33 + 6);
+  const length = (a: typeof arm) => Math.hypot(a.hand.x - a.start.x, a.hand.y - a.start.y);
+  expect(length(arm)).toBeLessThan(length(other) * 1.15);
 });
 it('com quem é maior, o braço abraça na altura de quem é menor; quem é menor fica na frente, para os dois aparecerem', () => {
   const world = initialWorld(), bia = { ...who(world, 'bia'), x: 690 }, fabiana = { ...who(world, 'fabiana'), room: 'sala' as const, x: 760, y: 530 };
