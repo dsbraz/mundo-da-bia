@@ -98,3 +98,16 @@ Os 55 achados não viram uma lista de 55 consertos: entram nos pacotes de refino
 - **Pracinha:** banco, balanço e placa têm profundidade fixa. Quem é solto atrás deles fica atrás.
 - **Câmera ao reabrir:** recarregar o jogo na rua abre em quem está escolhido. Antes abria sempre na praça, e quem estava longe não aparecia. Este defeito não estava entre os 55.
 - **Saves:** nada muda em `src/domain` nem em `src/persistence`.
+
+### Pacote C: decisões
+
+- **Faixa da frente do móvel:** só a caminha do gato redesenha a borda por cima de quem está nela. Nos outros assentos a faixa cortava pernas, rosto ou o anel de seleção.
+- **Escrivaninha e carteira:** quem senta fica atrás do tampo, de frente para nós, e o que segura fica em cima dele. Na escrivaninha o corpo vai um pouco para o lado, para não ficar atrás da tela.
+- **Cama:** a cabeça sobe até o travesseiro, só no desenho. O retângulo escuro listrado saiu da arte da cama, porque aparecia atrás de quem dorme. O cobertor do gato começa abaixo do queixo.
+- **Objeto na mão:** deitado, fica sobre o peito e não gira com o corpo. O gato segura junto das patas, sem tapar o rosto.
+- **Quem está na mão da criança** passa na frente de todos os móveis e pessoas, com o que segura.
+- **Abraço no gato:** o gato é levantado até o peito, e o braço cruza abaixo do queixo dele.
+- **Piquenique (actors-9):** os quatro lugares se afastam no desenho até um rosto não cobrir o outro. Os braços de vizinhos ainda se tocam: o banco não tem largura para quatro corpos inteiros.
+- **Pés sobre o móvel (rooms-11):** não corrigido. Quem para nos últimos 20 px antes da base de um móvel é desenhado na frente dele. Mudar essa regra põe pernas atrás de móveis baixos, e mudar a posição desenhada separa a figura do lugar salvo.
+- **Perfil ao andar:** olhos, sobrancelhas e boca viram juntos para o lado do passo. Um perfil inteiro não sai das camadas atuais: nariz e bochechas fazem parte do desenho da cabeça, e cada roupa é um desenho de frente. Pede arte nova por personagem e por roupa.
+- **Saves:** os lugares dos assentos não mudam em `src/domain`, porque o save só é aceito com a pessoa exatamente no ponto do assento. O único toque ali foi exportar `deskKinds`.
