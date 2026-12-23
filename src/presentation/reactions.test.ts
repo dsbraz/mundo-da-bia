@@ -40,7 +40,7 @@ it('a fala de quem está selecionado sai acima do nome e da estrela (lote 6B)', 
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   const world = initialWorld(), bia = world.actors[0]!, { tweens, fake } = scene();
   react(fake, world, [{ type: 'dressed', actor: bia.id }], ['Bia amou o look novo!'], 'bia');
-  expect(Number(tweens.at(-1)!.y)).toBeCloseTo(bia.y - 255.2 - 18);
+  expect(Number(tweens.at(-1)!.y)).toBeCloseTo(bia.y - 263.2 - 18);
 });
 it('mudar de lugar não gera fala', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
