@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { roomTemplates } from './types';
 import { initialWorld, transition } from './world';
 import { addRoom, renameRoom, moveRoom } from './rooms';
 import { editWorld, history, recordEdit, undo } from './design';
@@ -93,14 +94,14 @@ it('o jardim e o pátio espalham as peças em colunas fixas, a terceira mais ao 
     const state = addRoom(initialWorld(), { name: template, template, size: 'medium', cell: 2 });
     const pieces = state.layout.pieces.filter(p => p.room === state.room);
     // Lot 8A: no doorway to the bedroom on the left any more, so the columns start at their own place.
-    expect(pieces.map(p => p.x)).toEqual([60, 320, 60]);
+    expect(pieces.map(p => p.x)).toEqual(template === 'garden' ? [40, 360, 140] : [40, 380, 280]);
     const [bottom, , third] = pieces.map(p => p.y + pieceBounds[p.kind].height);
     expect(third!).toBeLessThan(bottom! - 30);
   }
   const studio = addRoom(initialWorld(), { name: 'Estúdio', template: 'studio', size: 'medium', cell: 2 });
   const pieces = studio.layout.pieces.filter(p => p.room === studio.room);
   expect(pieces.map(p => p.x)).toEqual([40, 400, 660, 1000]);
-  expect(pieces.every(p => p.y + pieceBounds[p.kind].height >= 440)).toBe(true);
+  expect(pieces.filter(p => p.kind !== 'neon').every(p => p.y + pieceBounds[p.kind].height >= 440)).toBe(true);
 });
 it('a sala de aula da escola tem as três carteiras numa fileira sob a lousa, de frente para ela', () => {
   const school = institutionWorld('school')!;
@@ -109,4 +110,23 @@ it('a sala de aula da escola tem as três carteiras numa fileira sob a lousa, de
   const board = pieces.find(p => p.kind === 'board')!, middle = board.x + pieceBounds.board.width / 2;
   const left = Math.min(...desks.map(p => p.x)), right = Math.max(...desks.map(p => p.x + pieceBounds['school-desk'].width));
   expect(Math.abs((left + right) / 2 - middle)).toBeLessThan(40);
+});
+
+describe('cômodos novos, em qualquer modelo e tamanho', () => {
+  const made = roomTemplates.flatMap(template => (['small', 'medium', 'large'] as const).map(size => {
+    const state = addRoom(initialWorld(), { name: 'Novo', template, size, cell: 11 });
+    return { name: `${template} ${size}`, pieces: state.layout.pieces.filter(p => p.room === state.room) };
+  }));
+  it('nascem com a peça de parede na parede, acima do rodapé', () => {
+    const wall = made.flatMap(({ name, pieces }) => pieces.filter(p => ['neon', 'board', 'picture'].includes(p.kind)).map(p => ({ name, bottom: p.y + pieceBounds[p.kind].height })));
+    expect(wall.length).toBeGreaterThan(3);
+    for (const { name, bottom } of wall) expect(bottom, name).toBeLessThan(400);
+  });
+  it('no jardim e no parquinho, nenhuma peça tapa a outra', () => {
+    for (const { name, pieces } of made.filter(m => /^(garden|playground)/.test(m.name))) {
+      expect(pieces, name).toHaveLength(3);
+      const boxes = pieces.map(p => [p.x, p.x + pieceBounds[p.kind].width] as const).sort((a, b) => a[0] - b[0]);
+      boxes.slice(1).forEach((box, i) => expect(box[0], name).toBeGreaterThanOrEqual(boxes[i]![1]));
+    }
+  });
 });

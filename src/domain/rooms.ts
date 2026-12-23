@@ -27,7 +27,7 @@ const furnishings: Record<RoomTemplate, PieceKind[]> = {
 /** Fixed columns (piece left edges): the yard's scattered pieces, and the market hall (W3L-21 art pass) with both shelves left of the
  *  door and the fridge and checkout right of it, the whole hall inside one 1024 px screen so it opens with nothing cut off; the classroom
  *  (W3L-26) with three school desks in a row under the board, all right of the bookcase that the left doorway pushes in. */
-const columns: Partial<Record<RoomTemplate, readonly number[]>> = { playground: [60, 320, 60], garden: [60, 320, 60], market: [140, 318, 616, 776],
+const columns: Partial<Record<RoomTemplate, readonly number[]>> = { playground: [40, 380, 280], garden: [40, 360, 140], market: [140, 318, 616, 776],
   classroom: [20, 310, 545, 780, 420] };
 export function freeCell(state: World, cell: number): boolean {
   return Number.isInteger(cell) && cell >= 0 && cell < 12 && !Object.values(state.layout.rooms).some(r => r.cell === cell);
@@ -45,6 +45,8 @@ export function placeRoom(state: World, options: NewRoom): World {
   return enterRoom({ ...state, layout: { ...state.layout, nextRoomId: state.layout.nextRoomId + 1,
     rooms: { ...state.layout.rooms, [id]: room } } }, id);
 }
+/** New rooms hang these on the wall; everything else stands on the floor. */
+const hung: readonly PieceKind[] = ['board', 'neon', 'picture'];
 export function furnishRoom(state: World, template: RoomTemplate): World {
   let next = state;
   // Along the back wall, past the stairwell (kept free of furniture).
@@ -53,10 +55,12 @@ export function furnishRoom(state: World, template: RoomTemplate): World {
   const to = Math.min(roomWidth(state) - 40, ...wall.filter(z => z.x >= 200).map(z => z.x - 8));
   furnishings[template].forEach((kind, index) => {
     const box = pieceBounds[kind];
-    const playground = template === 'playground' || template === 'garden';
     const column = columns[template]?.[index];
-    const x = column !== undefined ? Math.max(column, from) : from + index * (to - from - box.width) / Math.max(1, furnishings[template].length - 1);
-    const point = freePlacement(next, { id: next.layout.nextId, kind, room: next.room, color: 'original', flipped: false, x, y: (kind === 'board' ? 90 + box.height : playground && index === 2 ? 390 : 450) - box.height });
+    // The yard's three keep their distances when a doorway pushes them in; the third stands farther back, between them, so the
+    // floor on the right stays free for a game.
+    const yard = template === 'playground' || template === 'garden', pushed = yard ? Math.ceil(Math.max(0, from - 40) / 20) * 20 : 0;
+    const x = column !== undefined ? Math.max(column + pushed, from) : from + index * (to - from - box.width) / Math.max(1, furnishings[template].length - 1);
+    const point = freePlacement(next, { id: next.layout.nextId, kind, room: next.room, color: 'original', flipped: false, x, y: (hung.includes(kind) ? 90 + box.height : yard && index === 2 ? 390 : 450) - box.height });
     if (point) next = editWorld(next, { type: 'add', kind, point: { x: point.x + box.width / 2, y: point.y + box.height / 2 } });
   });
   const table = { kitchen: 'table', dining: 'picnic-table' }[template as string] as PieceKind | undefined;
