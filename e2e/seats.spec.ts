@@ -66,6 +66,7 @@ test('tocar no rosto de quem está na carteira, na cama ou no piquenique escolhe
 for (const flipped of [false, true]) test(`na escrivaninha${flipped ? ' espelhada' : ''}, tocar no rosto escolhe quem está atrás dela e arrastar pelo rosto tira do assento`, async ({ page }) => {
   let world = twoBeds();
   world.layout.pieces = [...world.layout.pieces.filter(p => p.room === 'sala'), { id: 12, kind: 'desk', room: 'quarto', x: 500, y: 295, color: 'original', flipped }];
+  world.layout.nextId = 13;
   world.actors = world.actors.map(a => a.id === 'leo' ? { ...a, room: 'quarto' } : a.id === 'bia' ? { ...a, x: 200 } : a);
   world = transition(world, { type: 'sit', actor: 'leo', seat: '12.0' }).state;
   await page.addInitScript(value => { if (!localStorage.getItem('mundo-da-bia:neighborhood:v2')) localStorage.setItem('mundo-da-bia:neighborhood:v2', value); },
