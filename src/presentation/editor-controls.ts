@@ -8,6 +8,7 @@ import { fixtures } from '../domain/layout';
 import { activeHouse } from '../domain/houses';
 import { furnishings, palettes } from '../content/furnishings';
 import { pieceImage } from './piece-assets';
+import { keepMarket, marketKinds } from './market-art';
 import { keepSchool, schoolKinds } from './school-art';
 import { sheet } from './art-sheet';
 
@@ -47,7 +48,7 @@ export function createEditorControls(root: HTMLElement, actions: EditorActions) 
     root.querySelector('#build-toggle')!.setAttribute('aria-pressed', String(building));
     root.querySelector<HTMLButtonElement>('#undo')!.disabled = !h.past.length;
     root.querySelector<HTMLButtonElement>('#redo')!.disabled = !h.future.length;
-    root.querySelector<HTMLButtonElement>('#flip-piece')!.disabled = !piece;
+    root.querySelector<HTMLButtonElement>('#flip-piece')!.disabled = !piece || piece.kind === 'neon';
     root.querySelector<HTMLButtonElement>('#remove-piece')!.disabled = !piece;
     root.querySelector('#piece-name')!.textContent = piece ? furnishings[piece.kind].name : 'Escolha uma peça na casa';
     colors.forEach((button, index) => { button.disabled = !piece; button.setAttribute('aria-pressed', String(piece?.color === paletteIds[index])); });
@@ -68,7 +69,8 @@ function createCatalog(root: HTMLElement, { edit, blink }: EditorActions, width:
   pieceKinds.forEach(kind => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'catalog-piece';
     const img = document.createElement('img'); img.src = pieceImage(kind, 'original', true); img.alt = '';
-    // The board and the school desk are cut from the school sheet: the stand-in is replaced once it is read.
+    // The market's and the school's pieces are cut from their sheets: the stand-in is replaced once they are read.
+    if (marketKinds.includes(kind)) void sheet('market').then(text => { keepMarket(text); img.src = pieceImage(kind, 'original', true); });
     if (schoolKinds.includes(kind)) void sheet('school').then(text => { keepSchool(text); img.src = pieceImage(kind, 'original', true); });
     const label = document.createElement('span'); label.textContent = furnishings[kind].name;
     button.append(img, label); button.setAttribute('aria-label', `Adicionar ${furnishings[kind].name}`);

@@ -19,3 +19,9 @@ it('o anel não cobre a placa de uma prateleira do mercado: sobe para o alto da 
   // A sign away from the ring changes nothing.
   expect(ringPlace({ x: 800, y: 700 }, size, 346, 186, tall, [sign])).toEqual({ x: 620, y: 270 });
 });
+it('sem lugar inteiro de nenhum lado, o anel fica do lado em que cobre menos a fala (844 de largura, quem está no meio)', () => {
+  // Bubble from 214 to 586: on the left the ring would cover 154 of it, on the right 110.
+  const place = ringPlace({ x: 400, y: 260 }, size, 150, 186, world);
+  expect(place).toEqual({ x: 476, y: 88 });
+  expect(ringPlace({ x: 440, y: 260 }, size, 150, 186, world).x).toBe(8);
+});

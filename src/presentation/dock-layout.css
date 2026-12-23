@@ -68,12 +68,12 @@
 }
 #app.tray-open #game-panel { display:none; }
 @media(orientation:landscape) {
-  #app { --dock-width:320px; }
+  #app { --dock-width:320px; --inspector-height:240px; }
   #app #world { inset:82px var(--dock-width) var(--footer-height) 0; width:auto; }
   #app #build-history { bottom:10px; }
   #app .mode-tray,#app #play-hint,#app #actor-context,#app #build-inspector,#app #game-panel { position:absolute; inset:82px 0 var(--footer-height) auto!important; width:var(--dock-width); height:auto; border-top:0; border-left:1px solid #cec5b5; }
-  #app.tray-open:has(#build-inspector:not([hidden])) #build-catalog { inset:82px 0 calc(var(--footer-height) + 240px) auto!important; }
-  #app.tray-open #build-inspector { inset:auto 0 var(--footer-height) auto!important; height:240px; border-top:1px solid #cec5b5; }
+  #app.tray-open #build-inspector { inset:auto 0 var(--footer-height) auto!important; height:var(--inspector-height); border-top:1px solid #cec5b5; }
+  #app.tray-open:has(#build-inspector:not([hidden])) #build-catalog { inset:82px 0 calc(var(--footer-height) + var(--inspector-height)) auto!important; }
 }
 
 #app.actor-chosen #play-hint,#app.building #play-hint,#app.tray-open #play-hint,#app.playing-game #play-hint { display:none; }
@@ -83,3 +83,11 @@
 /* Gate W1: no button or tab label under 16 px at any breakpoint (icon-only buttons carry an aria-label and no text). */
 button,summary,button small,#project-cards button span { font-size:16px!important; }
 .game-choices button,.remove-house .keep-house { font-size:18px!important; }
+/* A short screen: beside the open catalog, the selected piece's panel is a strip with only its colours and buttons. */
+@media(max-height:600px) and (orientation:landscape) {
+  #app { --inspector-height:112px; }
+  #app.tray-open #build-inspector { padding:4px 10px; }
+  #app.tray-open #build-inspector h2 { display:none; }
+  #app.tray-open #build-inspector .actions { margin:4px 0 0; }
+  #app.tray-open #build-inspector .actions button { flex-direction:row; min-height:48px; padding:4px 12px; }
+}

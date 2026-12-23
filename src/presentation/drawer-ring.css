@@ -32,3 +32,12 @@
   #app .mode-tray,#app #build-inspector,#app #game-panel { z-index:12; box-shadow:-8px 0 24px #343c5322; }
   #app #play-hint { display:none; }
 }
+/* On a tablet the faces fit the header's row, like its other buttons, and the Brincar/Criar pair stays in the middle of the screen
+   whatever else the header shows. */
+@media(orientation:landscape) {
+  #app #tray-toggle.cast-stack { gap:2px; min-height:0; padding-block:4px; }
+  #tray-toggle .stack img { width:34px; height:34px; }
+  #app .modes { position:absolute; left:50%; margin:0; transform:translateX(-50%); }
+  #app #book-toggle,#app.building #sound-toggle { margin-left:auto; }
+}
+@media(orientation:landscape) and (max-height:600px) { #tray-toggle .stack img { width:28px; height:28px; } }

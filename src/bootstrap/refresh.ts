@@ -36,6 +36,8 @@ export function sceneRefresh(deps: RefreshDeps) {
     const town = deps.town(), building = deps.building(), constructing = deps.constructing();
     deps.mode(building, town.location.kind === 'street', constructing);
     renderControls();
+    // Enlarging is about rooms and floors: the selected piece's panel waits for Decorar.
+    if (constructing) root.querySelector<HTMLElement>('#build-inspector')!.hidden = true;
     root.querySelector<HTMLButtonElement>('#construct-structure')!.textContent = town.location.kind === 'street' ? 'Escolher construção para ampliar' : 'Adicionar cômodo ou andar';
     root.querySelector('#construct-mode')!.setAttribute('aria-pressed', String(constructing));
     root.querySelector('#build-toggle')!.setAttribute('aria-pressed', String(building));

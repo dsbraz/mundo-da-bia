@@ -94,3 +94,5 @@
 #checkout-hint{position:absolute;z-index:10;width:72px;height:72px;margin:-70px 0 0 -10px;pointer-events:none;animation:ghost-tap 1.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px #43394033)}
 @media(prefers-reduced-motion:reduce){.market-pay,#market-chip .chip-pay,#checkout-call .arrow,#checkout-call .halo,#checkout-call.nudge .arrow,#checkout-receipt .paper,#checkout-receipt .paid-bag,#checkout-hint{animation:none}}
 @media(max-width:700px){#market-chip{top:auto;bottom:76px}}
+/* A short screen: the open book takes the whole height, sized so both rows of pages fit; the bench and the market reach the bottom. */
+@media(max-height:600px) and (orientation:landscape){#recipe-book{top:8px;max-width:calc((100dvh - 86px)*400/260);max-height:calc(100% - 16px)}#kitchen-bench,#market-panel{max-height:calc(100% - 96px)}}

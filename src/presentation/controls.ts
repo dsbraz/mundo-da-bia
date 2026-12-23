@@ -3,6 +3,8 @@ import { panelControls, renderBadges } from './panel-controls';
 import { objectControls } from './object-controls';
 import { actorNames } from './actor-names';
 import { portrait } from './portrait';
+import { adultArtReady, keepAdult } from './actor-paint';
+import { sheet } from './art-sheet';
 import { roomWidth } from '../domain/geometry';
 import { pieceBounds } from '../domain/layout';
 import { actorAt } from './targets';
@@ -65,16 +67,21 @@ export function createControls(root: HTMLElement, dispatch: (action: Action) => 
     drop: () => dispatch({ type: 'drop', actor: selected }), eat: () => dispatch({ type: 'feed', actor: selected }),
   });
   root.querySelector('#gather')!.addEventListener('click', () => dispatch({ type: 'summon' }));
-  return (state: World, id: ActorId, saved: boolean) => {
-    selected = id;
-    const actor = state.actors.find(a => a.id === id)!;
+  const drawCast = (state: World) => {
     cast.forEach((b, i) => {
       const member = state.actors.find(a => a.id === actorIds[i])!, picture = portrait(member.id, member.look), image = b.querySelector('img')!;
-      b.setAttribute('aria-pressed', String(member.id === id)); b.lastChild!.textContent = member.name ?? actors[member.id].name;
+      b.setAttribute('aria-pressed', String(member.id === selected)); b.lastChild!.textContent = member.name ?? actors[member.id].name;
       b.nextElementSibling!.setAttribute('aria-label', uiText.name.rename(member.name ?? actors[member.id].name));
       if (image.getAttribute('src') !== picture) { image.src = picture; faces[i]!.querySelector('img')!.src = picture; }
       faces[i]!.lastChild!.textContent = member.name ?? actors[member.id].name;
     });
+  };
+  // The grown-ups' sheet comes later than the first cards: their portraits are drawn as soon as it is read.
+  if (!adultArtReady()) void sheet('adult').then(text => { keepAdult(text); drawCast(getState()); });
+  return (state: World, id: ActorId, saved: boolean) => {
+    selected = id;
+    const actor = state.actors.find(a => a.id === id)!;
+    drawCast(state);
     // Each one's own wardrobe (W3L-24): a grown-up sees its 7 looks, a child never the grown-ups' uniforms; off for a cat or someone elsewhere (as Vestir).
     wardrobe.forEach((b, i) => { b.hidden = !wardrobeOf(id).includes(lookIds[i]!); b.querySelector('img')!.src = lookImage(lookIds[i]!, masculine(id), isAdult(id) ? adultStyle(id) : null); b.disabled = !(actor.kind === 'human' && actor.room === state.room); b.setAttribute('aria-pressed', String(lookIds[i] === actor.look)); });
     refreshObjects();
@@ -119,8 +126,9 @@ export function ringPlace(feet: Point, size: { width: number; height: number }, 
     // A market shelf's sign stays readable: the ring goes up to the top of the scene instead (W3L-21 art pass).
     return clear.some(sign => covers(above, size, sign)) ? { x: above.x, y: world.top + 8 } : above;
   }
-  const right = feet.x + half;
-  return { x: fit(right + size.width <= world.right - 8 ? right : feet.x - half - size.width), y: world.top + 8 };
+  // With no whole room on either side, the side where it hides less of the line.
+  const right = fit(feet.x + half), left = fit(feet.x - half - size.width);
+  return { x: feet.x + half - right <= left + size.width - (feet.x - half) ? right : left, y: world.top + 8 };
 }
 const covers = (at: Point, size: { width: number; height: number }, box: Frame) =>
   at.x < box.right && at.x + size.width > box.left && at.y < box.bottom && at.y + size.height > box.top;
