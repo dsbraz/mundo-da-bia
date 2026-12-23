@@ -87,3 +87,14 @@ Os 55 achados não viram uma lista de 55 consertos: entram nos pacotes de refino
 - **Geladeira aberta no início:** continua aberta, porque fechada esconderia a única comida pronta da casa. O que mudou foi a arrumação: três prateleiras, com lanche e peixe fora da despensa.
 - **Receita do livro:** com fogão no cômodo, quem está escolhido anda até ele e a bancada abre. Em outro cômodo da casa, o balão leva pela porta. Fora de casa, o Mapa marca a casa. Sem fogão, o cartão dele brilha em Criar.
 - **Vestido de quem senta:** a barra dobra sem girar. A pose sentada completa fica no pacote C.
+
+### Pacote B: decisões
+
+- **Altura dos prédios:** o andar extra mede 62 unidades (eram 112). A rua do tablet mostra a partir de y 110, e o telhado de três andares passava disso. No celular, o de dois andares cabe inteiro.
+- **Fachadas próprias:** cada um dos dez modelos tem telhado, vidros e entrada seus, em `panoramic-facade.ts`. As fachadas antigas de instituição e de esporte já não eram usadas em nenhuma tela e saíram do código.
+- **Cor da casa:** faz parte da arte da fachada e da chave da textura. O jogo desenha em canvas, onde `setTint` não tem efeito, e por isso a cor escolhida nunca aparecia na rua.
+- **Janelas à noite:** a sala usa a mesma arte da parede com outro céu atrás do vidro. Cortina, travessas e prateleiras ficam na frente do céu. A textura é desenhada só quando escurece, fora do carregador da cena, para não atrasar a troca de cômodo.
+- **Céu da rua:** as estrelas desviam dos prédios e da copa, a lua é recortada e o pássaro passa atrás das casas.
+- **Pracinha:** banco, balanço e placa têm profundidade fixa. Quem é solto atrás deles fica atrás.
+- **Câmera ao reabrir:** recarregar o jogo na rua abre em quem está escolhido. Antes abria sempre na praça, e quem estava longe não aparecia. Este defeito não estava entre os 55.
+- **Saves:** nada muda em `src/domain` nem em `src/persistence`.
