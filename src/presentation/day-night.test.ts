@@ -1,6 +1,12 @@
 import { expect, it } from 'vitest';
-import { glassRects, lightOf, starsAt, twinkle } from './day-night';
+import { crescent, lightOf, skyline, starsAt, twinkle } from './day-night';
 import { architectureKey, facadeSvg, hallShift, roomArchitecture } from './architecture-art';
+import { glassRects } from './glass-rects';
+import { windowArt } from './night-windows';
+import { roofTop } from './panoramic-facade';
+import { plotStart } from '../domain/neighborhood-geometry';
+import { initialAlbum } from '../domain/houses';
+import { migrateNeighborhood } from '../domain/neighborhood';
 import { roomTemplates } from '../domain/types';
 import { initialWorld } from '../domain/world';
 import { addRoom } from '../domain/rooms';
@@ -48,4 +54,36 @@ it('estrelas fixas no céu (repintar não as mexe) e, com movimento reduzido, se
   expect(blinking.size).toBeGreaterThan(3);
   const still = new Set(Array.from({ length: 40 }, (_, i) => twinkle(i * 150, 3, true)));
   expect([...still]).toEqual([1]);
+});
+it('nenhuma estrela brilha por cima de um prédio nem da copa da praça', () => {
+  const town = migrateNeighborhood(initialAlbum(initialWorld())), blocks = skyline(town);
+  const house = blocks.find(b => b.x > 600)!;
+  expect(house.x).toBeGreaterThanOrEqual(plotStart(0)); expect(house.x + house.width).toBeLessThanOrEqual(plotStart(0) + 440); expect(house.y).toBeLessThanOrEqual(roofTop(1) - 54);
+  const stars = starsAt(2420, blocks);
+  expect(stars.length).toBeGreaterThan(10);
+  expect(stars.filter(s => blocks.some(b => s.x > b.x && s.x < b.x + b.width && s.y > b.y))).toEqual([]);
+  // The other stars stay where they were.
+  expect(starsAt(2420)).toEqual(expect.arrayContaining(stars)); expect(starsAt(2420).length).toBeGreaterThan(stars.length);
+});
+it('a lua é um crescente recortado: nada é pintado no lugar da mordida', () => {
+  const points = crescent(560, 228, 26);
+  for (const p of points) expect(Math.hypot(p.x - 560, p.y - 228)).toBeLessThanOrEqual(26.01);
+  // The bite's middle is outside the outline.
+  const inside = (x: number, y: number) => points.reduce((odd, p, i) => { const q = points[(i + 1) % points.length]!; return (p.y > y) !== (q.y > y) && x < (q.x - p.x) * (y - p.y) / (q.y - p.y) + p.x ? !odd : odd; }, false);
+  expect(inside(572, 220)).toBe(false); expect(inside(560 - 20, 228 + 6)).toBe(true);
+});
+it('à noite o vidro da janela escurece atrás da cortina e das travessas, que seguem desenhadas por cima', () => {
+  const cases = roomTemplates.flatMap(template => [false, true].flatMap(stairs => (['dusk', 'night'] as const).map(light => ({ template, stairs, light }))));
+  for (const { template, stairs, light } of cases) {
+    const art = windowArt(template, stairs, light), panes = glassRects(roomArchitecture(template, stairs), stairs), name = `${template} ${light}`;
+    expect(!art, name).toBe(!panes.length); if (!art) continue;
+    expect(art.svg.match(/id="glass"/g), name).toHaveLength(1); expect(art.svg, name).toContain(light === 'night' ? '#44549a' : '#f2a58c');
+    // Same drawing, only the glass definition and the visible box change.
+    const body = (svg: string) => svg.slice(svg.indexOf('</defs>'));
+    expect(body(art.svg), name).toBe(body(roomArchitecture(template, stairs)));
+    expect(Math.min(...panes.map(r => r.x)), name).toBeGreaterThanOrEqual(art.box.x); expect(Math.max(...panes.map(r => r.y + r.height)), name).toBeLessThanOrEqual(art.box.y + art.box.height);
+  }
+  expect(windowArt('bathroom', false, 'night')!.box.x).toBeLessThan(200);
+  // The bathroom's mirror is no window: it never shows the night sky.
+  expect(glassRects(roomArchitecture('bathroom'))).toHaveLength(1);
 });

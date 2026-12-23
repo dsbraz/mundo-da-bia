@@ -1,11 +1,15 @@
 import type { BuildingModel } from '../domain/neighborhood-types';
 import { doorway } from '../domain/doorway';
+/** What every facade keeps clear of windows: the name plate over the door, the door's lamp and the mailbox (`outdoorTargets` rings and fills them). */
+export const plate = { x: 137, y: 278, width: 166, height: 30 };
+export const lamp = { x: 275, y: 390, width: 11, height: 20 };
+export const mailbox = { x: 303, y: 405, width: 34, height: 25 };
+/** Where the building's name is written, on its plate. */
+export const facadeLabel = { x: plate.x + plate.width / 2, y: plate.y + plate.height / 2, width: 160 };
 export const facadeRect = (x: number, y: number, w: number, h: number, fill: string, radius = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${fill}" stroke="#77817c" stroke-width="1.5"/>`;
 export function facadeWindow(x: number, y: number, w: number, h: number) {
-  return facadeRect(x - 4, y - 4, w + 8, h + 8, '#f7f1e4') + facadeRect(x, y, w, h, 'url(#glass)') + `<path d="M${x + w / 2} ${y}v${h}m${-w / 2} ${-h / 2}h${w}" fill="none" stroke="#f7f1e4" stroke-width="2"/>`;
-}
-export function facadeLabel(model: BuildingModel, floors: number) {
-  return { x: 220, y: 294 - (model === 'house' ? (floors - 1) * 112 : 0), width: 160 };
+  return facadeRect(x - 4, y - 4, w + 8, h + 8, '#f7f1e4') + facadeRect(x, y, w, h, 'url(#glass)') + `<path d="M${x + w / 2} ${y}v${h}m${-w / 2} ${-h / 2}h${w}" fill="none" stroke="#f7f1e4" stroke-width="2"/>`
+    + `<path d="M${x + 3} ${y + 3}h${w * .34}l-${w * .34} ${h * .6}Z" fill="#fff" opacity=".3"/>` + facadeRect(x - 7, y + h + 4, w + 14, 4, '#e3d7c0', 1);
 }
 export function institutionDoor(model: BuildingModel) {
   const d = doorway.facade;

@@ -1,12 +1,16 @@
 import type Phaser from 'phaser';
 import type { Phase } from '../domain/clock';
 import type { Neighborhood } from '../domain/neighborhood-types';
-import type { World } from '../domain/types';
+import type { Point, World } from '../domain/types';
 import { roomWidth } from '../domain/geometry';
 import { floorCount } from '../domain/modules';
-import { plotStart, streetWidth } from '../domain/neighborhood-geometry';
-import { architectureKey, facadeSvg, hallShift, roomArchitecture } from './architecture-art';
-import { schoolBellPoint } from './panoramic-facade';
+import { plotStart } from '../domain/neighborhood-geometry';
+import { doorway } from '../domain/doorway';
+import { facadeSvg } from './architecture-art';
+import { glassRects, type Rect } from './glass-rects';
+import { roomWindows } from './night-windows';
+import { lampPosts } from './street-scenery';
+import { roofTop, schoolBellPoint } from './panoramic-facade';
 
 /** How a phase of the session's day looks (W3L-11): a tinted veil over the backdrop only (furniture and faces keep their colors), the
  *  moon and stars at night, and lit windows from dusk on. A lamp on keeps a room brighter. Never saved: the session starts in the morning. */
@@ -18,15 +22,14 @@ export function lightOf(phase: Phase, lamp: boolean): Light {
   const [veil, color] = tints[phase];
   return { veil: lamp ? veil * .7 : veil, color, stars: phase === 'noite', lit: phase === 'entardecer' || phase === 'noite' };
 }
-export interface Rect { x: number; y: number; width: number; height: number }
-/** The glass panes of an architecture drawing (its `url(#glass)` rectangles): the windows that light up or show the night. */
-export function glassRects(svg: string): Rect[] {
-  return [...svg.matchAll(/<rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"[^>]*fill="url\(#glass\)"/g)]
-    .map(([, x, y, width, height]) => ({ x: Number(x), y: Number(y), width: Number(width), height: Number(height) }));
+/** What hides the sky at night: each building up to its roof, and the plaza's big tree. */
+export function skyline(town: Neighborhood): Rect[] {
+  return [{ x: -40, y: 50, width: 230, height: 400 }, ...town.buildings.map(b => ({ x: plotStart(b.plot) + 12, y: roofTop(floorCount(b.layout)) - 58, width: 416, height: 400 }))];
 }
-/** Fixed stars over `width` of sky (the same on every repaint). */
-export function starsAt(width: number) {
-  return Array.from({ length: Math.ceil(width / 55) }, (_, i) => ({ x: (i * 137.5 + 31) % width, y: 26 + (i * 53) % 200, r: 1.6 + (i % 3) * .7 }));
+/** Fixed stars over `width` of sky (the same on every repaint), none of them over `blocks`. */
+export function starsAt(width: number, blocks: Rect[] = []) {
+  return Array.from({ length: Math.ceil(width / 55) }, (_, i) => ({ x: (i * 137.5 + 31) % width, y: 26 + (i * 53) % 200, r: 1.6 + (i % 3) * .7 }))
+    .filter(s => !blocks.some(b => s.x > b.x - 4 && s.x < b.x + b.width + 4 && s.y > b.y - 4 && s.y < b.y + b.height));
 }
 /** A star's brightness this frame; with reduced motion they shine without blinking. */
 export function twinkle(time: number, index: number, reduced: boolean) { return reduced ? 1 : .55 + .45 * Math.sin(time / 650 + index * 1.7); }
@@ -34,22 +37,13 @@ export function twinkle(time: number, index: number, reduced: boolean) { return 
 type Graphics = Phaser.GameObjects.Graphics;
 const memo = new Map<string, Rect[]>();
 const panes = (key: string, svg: () => string) => { if (!memo.has(key)) memo.set(key, glassRects(svg())); return memo.get(key)!; };
-const warm = 0xffd98a, nightGlass = 0x2c3a72, duskGlass = 0xd9907c;
-/** Lit windows of the street's buildings (a lamp on in any room) or, in a room, its windows showing the sky outside. */
-function windows(g: Graphics, state: World, town: Neighborhood | null, light: Light) {
-  if (!light.lit) return;
-  if (state.streetWidth && town) {
-    town.buildings.filter(b => Object.values(b.layout.rooms).some(r => r.home.lamp)).forEach(b => {
-      const floors = floorCount(b.layout), x = plotStart(b.plot);
-      panes(`${b.model}-${floors}`, () => facadeSvg(b.model, floors)).forEach(r => litPane(g, x + r.x, r.y, r.width, r.height));
-    });
-    return;
-  }
-  const template = state.layout.rooms[state.room]!.template, scale = roomWidth(state) / 1000, { key, stairs } = architectureKey(state);
-  const glass = light.stars ? nightGlass : duskGlass;
-  panes(key, () => roomArchitecture(template, stairs)).map(r => stairs ? { ...r, x: hallShift(r.x), width: r.width * .75 } : r).forEach(r => {
-    g.fillStyle(glass, .82).fillRect(r.x * scale, r.y, r.width * scale, r.height);
-    if (light.stars) [[.2, .25], [.7, .18], [.45, .6], [.85, .7]].forEach(([u, v]) => g.fillStyle(0xfffbe8, .9).fillCircle((r.x + r.width * u!) * scale, r.y + r.height * v!, 2.2));
+const warm = 0xffd98a;
+/** The street lamps, and the lit windows (and, softer, the glass doors) of the buildings with a lamp on in any room. */
+function litWindows(g: Graphics, town: Neighborhood) {
+  lampPosts(town.plots).forEach(x => g.fillStyle(warm, .12).fillCircle(x, 341, 46).fillStyle(warm, .2).fillCircle(x, 341, 24).fillStyle(0xfff0bd).fillRect(x - 7, 333, 14, 16));
+  town.buildings.filter(b => Object.values(b.layout.rooms).some(r => r.home.lamp)).forEach(b => {
+    const floors = floorCount(b.layout), x = plotStart(b.plot);
+    panes(`${b.model}-${floors}`, () => facadeSvg(b.model, floors)).forEach(r => r.y + r.height > doorway.facade.y + 100 ? g.fillStyle(warm, .5).fillRect(x + r.x, r.y, r.width, r.height) : litPane(g, x + r.x, r.y, r.width, r.height));
   });
 }
 /** A window lit from inside: a soft halo, the warm pane and its cross bars. */
@@ -66,9 +60,19 @@ function bellGlow(g: Graphics, at: { x: number; y: number }) {
   g.lineStyle(3, 0xf2b630, .9);
   for (const angle of [-2.6, -2.2, -.95, -.55]) g.lineBetween(at.x + Math.cos(angle) * 26, at.y + Math.sin(angle) * 26, at.x + Math.cos(angle) * 36, at.y + Math.sin(angle) * 36);
 }
-/** A crescent: the full disc bitten by the veiled sky's color (#e9f3ef under the night veil), and a faint halo. */
+/** A crescent's outline: the disc of radius `r` without the bite a second disc takes from its upper right. */
+export function crescent(x: number, y: number, r: number): Point[] {
+  const bite = { x: x + r * .46, y: y - r * .3, r: r * .85 }, steps = 24, points: Point[] = [];
+  const arc = (cx: number, cy: number, radius: number, from: number, to: number) => { for (let i = 0; i <= steps; i++) { const a = from + (to - from) * i / steps; points.push({ x: cx + Math.cos(a) * radius, y: cy + Math.sin(a) * radius }); } };
+  // Where the two circles cross, seen from each centre.
+  const d = Math.hypot(bite.x - x, bite.y - y), toward = Math.atan2(bite.y - y, bite.x - x);
+  const outer = Math.acos((r * r + d * d - bite.r * bite.r) / (2 * r * d)), inner = Math.acos((bite.r * bite.r + d * d - r * r) / (2 * bite.r * d));
+  arc(x, y, r, toward + outer, toward + 2 * Math.PI - outer);
+  arc(bite.x, bite.y, bite.r, toward + Math.PI + inner, toward + Math.PI - inner);
+  return points;
+}
 function moon(g: Graphics, x: number) {
-  g.fillStyle(0xfff4cf, .18).fillCircle(x, 228, 40).fillStyle(0xfff4cf).fillCircle(x, 228, 26).fillStyle(0x7f89ac).fillCircle(x + 12, 220, 22);
+  g.fillStyle(0xfff4cf, .16).fillCircle(x, 228, 42).fillStyle(0xfff4cf).fillPoints(crescent(x, 228, 26), true);
 }
 /** The night layer of the scene: painted with every repaint, cross-faded when the phase changes (120 ms with reduced motion). */
 export function dayNight(scene: Phaser.Scene) {
@@ -79,22 +83,28 @@ export function dayNight(scene: Phaser.Scene) {
     const light = world ? lightOf(phase, world.streetWidth ? false : world.home.lamp) : lightOf(phase, true);
     scene.game.canvas.dataset.night = `${phase}:${light.veil.toFixed(2)}:${stars ? (reduced ? 'still' : 'twinkle') : 'none'}`;
   }
+  /** What the street shows over its veil: lit windows and lamps, the school bell in the morning, the moon and the stars. */
+  function streetLights(light: Light, width: number): Phaser.GameObjects.GameObject[] {
+    const panes = scene.add.graphics(), bells = schoolBells(town, phase); if (light.lit && town) litWindows(panes, town);
+    bells.forEach(at => bellGlow(panes, at)); markBell(bells.length > 0);
+    if (!light.stars) return [panes];
+    const glow = scene.add.graphics(); moon(glow, 560);
+    sky = starsAt(width, town ? skyline(town) : []); stars = scene.add.graphics();
+    return [stars, glow, panes];
+  }
+  /** The room's windows; the first time they are drawn they join the layer (still under its veil) as soon as they are ready. */
+  function outside(state: World, light: Light): Phaser.GameObjects.Image | null {
+    const kind = light.stars ? 'night' as const : 'dusk' as const, shown = phase;
+    return roomWindows(scene, state, kind, () => { const late = phase === shown && world === state && layer?.active && roomWindows(scene, state, kind, () => {}); if (late) layer!.addAt(late, 0); });
+  }
+  function markBell(on: boolean) { if (navigator.webdriver) scene.game.canvas.dataset.bell = on ? 'on' : ''; }
   function build(state: World): Phaser.GameObjects.Container {
-    const light = lightOf(phase, state.streetWidth ? false : state.home.lamp), width = state.streetWidth ? streetWidth(town?.plots ?? 4) : roomWidth(state);
-    const veil = scene.add.graphics().fillStyle(light.color, light.veil).fillRect(-10000, -10000, width + 20000, 20600);
-    const panes = scene.add.graphics(); windows(panes, state, town, light);
-    const bells = state.streetWidth ? schoolBells(town, phase) : [];
-    bells.forEach(at => bellGlow(panes, at));
-    if (navigator.webdriver) scene.game.canvas.dataset.bell = bells.length ? 'on' : '';
-    const children: Phaser.GameObjects.GameObject[] = [veil];
+    const street = !!state.streetWidth, light = lightOf(phase, street ? false : state.home.lamp), width = state.streetWidth ?? roomWidth(state);
     stars = null; sky = [];
-    if (light.stars && state.streetWidth) {
-      sky = starsAt(width); stars = scene.add.graphics();
-      const glow = scene.add.graphics(); moon(glow, 560);
-      children.push(stars, glow);
-    }
-    children.push(panes);
-    return scene.add.container(0, 0, children).setDepth(.5).setName('night');
+    const sight = light.lit && !street ? outside(state, light) : null;
+    const veil = scene.add.graphics().fillStyle(light.color, light.veil).fillRect(-10000, -10000, width + 20000, 20600);
+    if (!street) markBell(false);
+    return scene.add.container(0, 0, [...sight ? [sight] : [], veil, ...street ? streetLights(light, width) : []]).setDepth(.5).setName('night');
   }
   return {
     paint(state: World, current: Neighborhood | null) {

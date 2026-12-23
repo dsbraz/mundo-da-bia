@@ -1,4 +1,6 @@
 import type Phaser from 'phaser';
+import { streetWidth } from '../domain/neighborhood-geometry';
+import { scenery, sceneryKey, streetTrees } from './street-scenery';
 /** Living street sky, drawn only: clouds drifting, tree crowns swaying and a bird now and then. Everything is a pure function of time,
  *  so repaints do not jump, and all of it stands still with reduced motion. */
 const period = 480, drift = .006, sway = 1.5 * Math.PI / 180, flight = 6000;
@@ -19,22 +21,28 @@ export function birdAt(time: number, view: View, reduced: boolean) {
 }
 
 type Graphics = Phaser.GameObjects.Graphics;
-/** Clouds and crowns of the street backdrop as their own layers (same look as before when still); returns the frame animator. */
-export function drawSky(scene: Phaser.Scene, width: number) {
-  const clouds = scene.add.graphics().setName('sky-clouds'), crowns: Graphics[] = [];
-  for (let x = -720; x < width + period; x += period) clouds.fillStyle(0xffffff, .5).fillEllipse(x + 140, 135, 160, 28).fillEllipse(x + 120, 123, 75, 36);
-  for (let x = -240; x < width; x += period) crowns.push(scene.add.graphics({ x: x + 410, y: 335 }).fillStyle(0xb5c9a4).fillEllipse(0, -30, 75, 60));
-  return { clouds, crowns };
+type Image = Phaser.GameObjects.Image;
+interface Sky { clouds: Phaser.GameObjects.Container; crowns: Image[]; bird: Graphics }
+/** Clouds, bird and tree crowns of the street backdrop as their own layers; returns what the frame animator moves. */
+export function drawSky(scene: Phaser.Scene, plots: number): Sky {
+  const clouds = scene.add.container(0, 0).setName('sky-clouds');
+  for (let x = -720, n = 0; x < streetWidth(plots) + period; x += period, n++) clouds.add([scenery(scene, 'cloud', x + 50), scenery(scene, 'cloud', x + 290).setAlpha(.6).setScale(.3).setY(178)]);
+  // Behind everything else on the street: buildings and trees hide the bird.
+  const bird = scene.add.graphics().setName('bird');
+  const crowns = streetTrees(plots).map(x => {
+    scene.add.image(x, 452, sceneryKey('trunk')).setOrigin(.5, 1).setDisplaySize(24, 90);
+    return scene.add.image(x, 385, sceneryKey('crown')).setOrigin(.5, 1).setDisplaySize(58, 100);
+  });
+  return { clouds, crowns, bird };
 }
-export function skyAnimator(scene: Phaser.Scene, sky: { clouds: Graphics; crowns: Graphics[] }) {
-  let bird: Graphics | null = null;
+export function skyAnimator(scene: Phaser.Scene, sky: Sky) {
+  const { bird } = sky;
   return (time: number, reduced: boolean) => {
     if (!sky.clouds.active) return;
     const view = shownView(scene.game.canvas.dataset);
     const shift = cloudShift(time, reduced), at = birdAt(time, view, reduced);
     sky.clouds.x = shift;
     sky.crowns.forEach((crown, i) => crown.setRotation(crownSway(time, i, reduced)));
-    bird ??= scene.add.graphics().setDepth(4).setName('bird');
     bird.clear();
     if (at) bird.lineStyle(2.5, 0x6d7a80).beginPath().moveTo(at.x - 9, at.y - 5 * at.flap).lineTo(at.x, at.y).lineTo(at.x + 9, at.y - 5 * at.flap).strokePath();
     scene.game.canvas.dataset.sky = `${shift.toFixed(1)},${crownSway(time, 0, reduced).toFixed(4)},${at ? Math.round(at.x) : '-'}`;

@@ -1,4 +1,3 @@
-import { palettes } from '../content/furnishings';
 import { buildingFacadeKey } from './architecture-art';
 import { rasterScale } from './rendering';
 import { doorway as geometry } from './door-geometry';
@@ -37,7 +36,6 @@ function swing(scene: Phaser.Scene, rect: Rect, outside: Building | undefined, h
   if (outside) {
     const d = geometry.facade;
     const image = scene.add.image(-d.x, -d.y, buildingFacadeKey(outside)).setOrigin(0).setDisplaySize(440, 480).setCrop(d.x * rasterScale, d.y * rasterScale, d.width * rasterScale, d.height * rasterScale);
-    if (outside.color !== 'original') image.setTint(Number.parseInt(palettes[outside.color].light.slice(1), 16));
     leaf.add(image);
   } else {
     leaf.add(scene.add.rectangle(0, 0, width, height, 0x789a9a).setOrigin(0));

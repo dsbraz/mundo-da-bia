@@ -14,6 +14,7 @@ import { actorSource, adultArtReady, armLayer, backHair, isCat, keepAdult, lookS
 import { isAdult } from '../domain/family';
 import { faceParts } from './expression';
 import { loadGarden } from './plaza-garden';
+import { loadScenery } from './street-scenery';
 import { loadStaffArt } from './staff-art';
 import { staffAt } from '../domain/staff';
 
@@ -54,7 +55,7 @@ export function loadArt(scene: Phaser.Scene, state: World, town: Neighborhood | 
   loadStairHall(scene, state);
   loadPieces(scene, state); loadSchoolArt(scene, state, town?.progress.drawings ?? []);
   loadDishes(scene, town?.items ?? state.items);
-  if (state.streetWidth) loadGarden(scene);
+  if (state.streetWidth) { loadGarden(scene); loadScenery(scene); }
   loadStaffArt(scene, town ? staffAt(town, town.location)?.profession : undefined);
   actorIds.forEach(id => loadActor(scene, id, state.actors.find(a => a.id === id)!.look));
   lookIds.filter(look => !scene.textures.exists(`look-${look}`)).forEach(look => {

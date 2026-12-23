@@ -8,7 +8,6 @@ export const textStyles = {
   label: { ...bold, fontSize: '16px', color: palette.labelInk, backgroundColor: palette.labelBg, padding: { x: 10, y: 4 } },
   bubble: { ...bold, fontSize: '22px', color: palette.plum, align: 'center' },
   sign: { ...bold, fontSize: '16px', color: palette.moss },
-  plaza: { ...bold, fontSize: '22px', color: '#587563', backgroundColor: palette.signBg, padding: { x: 18, y: 10 } },
   hopscotch: { ...bold, fontSize: '22px', color: palette.chalk },
   effect: { ...bold, fontSize: '24px', color: '#3f8799' },
   mark: { ...bold, fontSize: '21px', color: '#77558b' },
