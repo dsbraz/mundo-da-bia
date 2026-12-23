@@ -4,7 +4,7 @@ import type { ActorId } from '../domain/types';
 import type { Game } from '../domain/tastes';
 import type { Phase } from '../domain/clock';
 import { wakeAll } from '../domain/needs';
-import { streetExit } from '../presentation/street-opening';
+import { streetExit, streetReopen } from '../presentation/street-opening';
 import type { PlayScene } from '../presentation/scene';
 
 interface TownDeps {
@@ -36,7 +36,7 @@ function stances(town: Neighborhood): Map<ActorId, string> {
 /** Neighborhood actions with their undo history (the last 50), camera on the street and the scene's answer. */
 export function townActions(deps: TownDeps) {
   let past: Neighborhood[] = [], future: Neighborhood[] = [];
-  let opening: ReturnType<typeof streetExit> = { camera: 0, spans: [], people: [] };
+  let opening = streetReopen(deps.town(), deps.selected()); deps.setCamera(opening.camera);
   let stood = new Map<ActorId, string>(), lastPhase: Phase | undefined;
   function remember() { past = [...past.slice(-49), deps.town()]; future = []; }
   /** Changing mode starts a new history: undo is a Criar tool and never rewinds what was played (looks, places, hands, bags). */

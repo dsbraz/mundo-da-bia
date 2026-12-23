@@ -3,7 +3,7 @@ import { initialWorld } from '../domain/world';
 import { initialAlbum } from '../domain/houses';
 import { migrateNeighborhood, neighborhoodAction } from '../domain/neighborhood';
 import { plotStart } from '../domain/neighborhood-geometry';
-import { arrivalStep, nearestFreePlot, placard, streetArrival, streetExit } from './street-opening';
+import { arrivalStep, nearestFreePlot, placard, streetArrival, streetExit, streetReopen } from './street-opening';
 import { openingX } from './viewport';
 
 const town = () => neighborhoodAction(migrateNeighborhood(initialAlbum(initialWorld())), { type: 'construct', plot: 1, model: 'shop' });
@@ -47,4 +47,14 @@ it('com o terreno livre mais perto longe demais, abre em quem saiu, e não no me
   const x = streetArrival(t, 0) - exit.camera;
   expect(exit.must).toEqual([{ left: x - 42, right: x + 42 }]);
   expect(x - 42).toBeGreaterThanOrEqual(24); expect(x + 42).toBeLessThanOrEqual(1000 - 24);
+});
+it('ao reabrir o jogo na rua, a vista abre em quem está escolhido, em qualquer ponto dela', () => {
+  const base = town(), at = (x: number) => ({ ...base, location: { kind: 'street' as const }, actors: base.actors.map(a => a.id === 'bia' ? { ...a, location: { kind: 'street' as const }, x, y: 520 } : a) });
+  for (const x of [60, 300, 900, 1500, 2300]) {
+    const opening = streetReopen(at(x), 'bia'), local = x - opening.camera, view = openingX(opening.spans, 504, 1000, opening.must ?? [], opening.people);
+    expect(opening.camera).toBeGreaterThanOrEqual(0); expect(opening.camera).toBeLessThanOrEqual(660 + base.plots * 440 - 1000);
+    expect(local - 42, String(x)).toBeGreaterThanOrEqual(view); expect(local + 42, String(x)).toBeLessThanOrEqual(view + 504);
+  }
+  // Inside a house, or with the chosen one elsewhere, nothing to look for.
+  expect(streetReopen(base, 'bia')).toEqual({ camera: 0, spans: [], people: [] });
 });

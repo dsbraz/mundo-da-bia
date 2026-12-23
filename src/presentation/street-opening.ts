@@ -1,5 +1,6 @@
 import { plotStart, streetWidth } from '../domain/neighborhood-geometry';
 import type { Neighborhood } from '../domain/neighborhood-types';
+import type { ActorId } from '../domain/types';
 import { openingMargin, type Span } from './viewport';
 
 /** A free plot's "Terreno livre" sign with its bricks, in street coordinates. */
@@ -29,4 +30,11 @@ export function streetExit(town: Neighborhood, building: number): { camera: numb
   const camera = Math.max(0, Math.min(streetWidth(town.plots) - 1000, Math.round(middle - 500)));
   const local = (s: Span) => ({ left: s.left - camera, right: s.right - camera });
   return { camera, must: [...focus ? [focus] : [], person].map(local), spans: [local({ left: plotStart(plot), right: plotStart(plot) + 440 })], people: [local(person)] };
+}
+/** The game reopened on the street: the window with `selected` in it (the plaza's end of the street when they are elsewhere). */
+export function streetReopen(town: Neighborhood, selected: ActorId): ReturnType<typeof streetExit> {
+  const actor = town.location.kind === 'street' ? town.actors.find(a => a.id === selected && a.location.kind === 'street') : undefined;
+  if (!actor) return { camera: 0, spans: [], people: [] };
+  const camera = Math.max(0, Math.min(streetWidth(town.plots) - 1000, Math.round(actor.x - 500)));
+  return { camera, must: [{ left: actor.x - 42 - camera, right: actor.x + 42 - camera }], spans: [], people: [] };
 }
