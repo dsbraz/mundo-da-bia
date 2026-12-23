@@ -83,8 +83,10 @@
 /* Gate W1: no button or tab label under 16 px at any breakpoint (icon-only buttons carry an aria-label and no text). */
 button,summary,button small,#project-cards button span { font-size:16px!important; }
 .game-choices button,.remove-house .keep-house { font-size:18px!important; }
-/* A short screen: beside the open catalog, the selected piece's panel is a strip with only its colours and buttons. */
+/* A short screen: beside the open catalog, the selected piece's panel is a strip with only its colours and buttons; the four rows of
+   categories scroll away with the list, or they would hide every piece. */
 @media(max-height:600px) and (orientation:landscape) {
+  #app .mode-tray .catalog-categories { position:static; }
   #app { --inspector-height:112px; }
   #app.tray-open #build-inspector { padding:4px 10px; }
   #app.tray-open #build-inspector h2 { display:none; }

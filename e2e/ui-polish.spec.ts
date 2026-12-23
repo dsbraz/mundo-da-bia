@@ -39,6 +39,13 @@ for (const size of [tablet, phone]) test(`cabeçalho: Brincar e Criar não saem 
   }
   await page.locator('#build-toggle').click();
   expect((await box(page, '#play-mode')).x).toBeCloseTo(play.x, 0);
+  for (const mode of ['#decorate-mode', '#construct-mode']) {
+    await page.locator(mode).click(); const modes = await box(page, '.modes');
+    for (const other of ['#map-toggle', '#sound-toggle', '#tray-toggle']) {
+      const at = await box(page, other);
+      expect(at.x >= modes.x + modes.width || at.x + at.width <= modes.x, `${mode} ${other}`).toBe(true);
+    }
+  }
 });
 
 test('o som desligado tem o próprio desenho', async ({ page }) => {
@@ -80,6 +87,15 @@ test('no celular deitado, com uma peça escolhida o catálogo continua à vista,
   const catalog = await box(page, '#build-catalog'), panel = await box(page, '#build-inspector');
   expect(catalog.height).toBeGreaterThan(180);
   expect(catalog.y + catalog.height).toBeLessThanOrEqual(panel.y + 1);
+  // A piece can be reached: nothing pinned covers it.
+  const card = page.locator('.catalog-piece').first(); await card.scrollIntoViewIfNeeded();
+  await expect(card).toBeInViewport({ ratio: 1 });
+  expect(await card.evaluate(e => { const r = e.getBoundingClientRect(); return [.1, .5, .9].every(k => e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height * k))); })).toBe(true);
+});
+
+test('Turma: na primeira abertura os adultos já aparecem de corpo inteiro, com a roupa deles', async ({ page }) => {
+  await page.setViewportSize(tablet); await ready(page); await tray(page);
+  for (const id of ['daniel', 'fabiana', 'laura']) await expect(page.locator(`#cast .character[data-actor="${id}"] img`)).toHaveAttribute('src', /^data:image/);
 });
 
 test('catálogo: a prateleira e o caixa do mercado mostram a própria figura', async ({ page }) => {
